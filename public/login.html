@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Health Dashboard — Login</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0D1B2A;
+      color: #E0E8F0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: #152233;
+      border: 1px solid #1E3448;
+      border-radius: 16px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 380px;
+    }
+    .logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .logo-icon {
+      font-size: 2.4rem;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .logo h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #00D4C8;
+      letter-spacing: 0.04em;
+    }
+    .logo p {
+      font-size: 0.76rem;
+      color: #6B8A9B;
+      margin-top: 4px;
+    }
+    label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #6B8A9B;
+      margin-bottom: 7px;
+    }
+    input[type="password"] {
+      width: 100%;
+      background: #0D1B2A;
+      border: 1px solid #1E3448;
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: #E0E8F0;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 20px;
+    }
+    input[type="password"]:focus { border-color: #00D4C8; }
+    button {
+      width: 100%;
+      background: #00D4C8;
+      border: none;
+      border-radius: 8px;
+      padding: 13px;
+      color: #0D1B2A;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.88; }
+    .error {
+      background: #2D1515;
+      border: 1px solid #FF6B6B;
+      border-radius: 8px;
+      color: #FF6B6B;
+      font-size: 0.82rem;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="logo">
+      <span class="logo-icon">♥</span>
+      <h1>Health Dashboard</h1>
+      <p>Personal Health Dashboard</p>
+    </div>
+
+    <form method="POST" action="/login">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autofocus placeholder="Enter password">
+      <button type="submit">Sign In</button>
+    </form>
+  </div>
+</body>
+</html>

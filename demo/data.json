@@ -1,0 +1,130 @@
+{
+  "today": "2027-01-29",
+  "vacation": true,
+  "targets": {
+    "calories": 2100,
+    "protein_min_g": 175,
+    "fat_max_g": 75,
+    "trial": true,
+    "trial_end": "2027-02-05"
+  },
+  "summary": {
+    "meal_totals": {
+      "calories": 1450,
+      "protein_g": 112,
+      "fat_g": 48,
+      "carbs_g": 144
+    },
+    "meals": [
+      {
+        "description": "Chicken, rice and vegetables",
+        "time": "12:30",
+        "calories": 720,
+        "protein_g": 60,
+        "fat_g": 18,
+        "carbs_g": 78
+      },
+      {
+        "description": "Yogurt, fruit and a protein shake",
+        "time": "16:00",
+        "calories": 730,
+        "protein_g": 52,
+        "fat_g": 30,
+        "carbs_g": 66
+      }
+    ],
+    "fasting": {
+      "status": "estimated",
+      "duration_label": "15h 20m",
+      "duration_minutes": 920,
+      "start": "2027-01-28T21:10:00+00:00",
+      "end": "2027-01-29T12:30:00+00:00",
+      "timezone": "UTC"
+    },
+    "activities": [
+      {
+        "name": "Strength training",
+        "duration_min": 45,
+        "calories": 230
+      }
+    ],
+    "workout_tags": [
+      {
+        "split": "Push"
+      }
+    ],
+    "garmin": {
+      "steps": 6800,
+      "active_calories": 310,
+      "sleep_score": 82,
+      "sleep_hours": 7.4,
+      "hrv": 48,
+      "resting_hr": 58,
+      "body_battery_end": 72,
+      "stress_avg": 24,
+      "source": "example-tracker"
+    }
+  },
+  "supplements_list": [
+    "Vitamin D",
+    "Creatine"
+  ],
+  "inbody_history": [
+    {
+      "date": "2026-12-01",
+      "weight_kg": 79.2,
+      "smm_kg": 32.2,
+      "fat_pct": 20.1
+    },
+    {
+      "date": "2027-01-01",
+      "weight_kg": 78.8,
+      "smm_kg": 32.4,
+      "fat_pct": 19.6
+    }
+  ],
+  "weekly": {
+    "eligible_days": 5,
+    "logged_days": 3,
+    "workouts": 2,
+    "status": "Insufficient data",
+    "period_start": "2027-01-23",
+    "period_end": "2027-01-29",
+    "workout_minutes": 90,
+    "avg_steps": 6400,
+    "avg_sleep": 7.3,
+    "action": "Log meals for the next few days to make the weekly summary more useful.",
+    "vacation_days": 2,
+    "cal_on_target_days": 3,
+    "protein_days": 3
+  },
+  "snapshot": {
+    "weight_kg": 78.8,
+    "smm_kg": 32.4,
+    "calories": 1450,
+    "protein_g": 112,
+    "cal_target": 2100,
+    "protein_target": 175,
+    "steps": 6800,
+    "sleep_hours": 7.4,
+    "resting_hr": 58
+  },
+  "labs": [],
+  "reports": [],
+  "timezone": "UTC",
+  "timestamp": "16:10:00",
+  "garmin_sync": {
+    "state": "ok",
+    "last_success_at": "2027-01-29T16:00:00Z"
+  },
+  "latest_inbody": {
+    "date": "2027-01-01",
+    "weight_kg": 78.8,
+    "smm_kg": 32.4,
+    "fat_pct": 19.6
+  },
+  "tracker": {
+    "provider": "manual",
+    "garmin_sync_enabled": false
+  }
+}

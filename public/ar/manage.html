@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الصحة — إدارة السجلات</title>
+<style>
+  :root{ --bg:#0D1B2A; --card:#142a40; --card2:#1b3551; --line:#27496b;
+         --txt:#eaf2fb; --mut:#8fb0cf; --teal:#2dd4bf; --red:#f87171;
+         --amber:#fbbf24; --green:#34d399; }
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--txt);
+    font:14px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--teal);text-decoration:none}
+  header{position:sticky;top:0;z-index:10;background:rgba(13,27,42,.96);
+    backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px 16px}
+  .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.3px}
+  .grow{flex:1}
+  button,input[type=date]{font:inherit;color:var(--txt);background:var(--card2);
+    border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer}
+  button:hover{border-color:var(--teal)}
+  .nav button{padding:7px 12px;font-weight:600}
+  .pill{background:var(--teal);color:#06281f;border:none;font-weight:700}
+  main{max-width:980px;margin:0 auto;padding:16px}
+  .snap{background:linear-gradient(135deg,#10243a,#163455);border:1px solid var(--line);
+    border-radius:14px;padding:14px 16px;margin-bottom:16px}
+  .snap.frozen{border-color:var(--teal)}
+  .snap h2{margin:0 0 8px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+  .snap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px}
+  .snap-grid div b{display:block;font-size:18px;color:var(--teal)}
+  .snap-grid div span{font-size:11px;color:var(--mut)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    margin-bottom:16px;overflow:hidden}
+  section>h2{margin:0;padding:12px 16px;font-size:14px;background:var(--card2);
+    display:flex;align-items:center;gap:8px}
+  section>h2 .count{color:var(--mut);font-weight:400;font-size:12px}
+  .rows{padding:8px 10px}
+  .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 6px;
+    border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .fld{display:flex;flex-direction:column;gap:2px}
+  .fld label{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+  .fld input{background:#0f2236;border:1px solid var(--line);border-radius:6px;
+    color:var(--txt);padding:6px 8px;font:inherit;width:100%}
+  .fld input:focus{outline:none;border-color:var(--teal)}
+  .fld.w-sm input{width:74px} .fld.w-md input{width:120px} .fld.w-lg input{width:230px}
+  .row .act{margin-left:auto;display:flex;gap:6px}
+  .btn-save{background:var(--teal);color:#06281f;border:none;font-weight:700;padding:6px 12px;border-radius:7px;cursor:pointer}
+  .btn-del{background:transparent;color:var(--red);border:1px solid var(--red);padding:6px 10px;border-radius:7px;cursor:pointer}
+  .btn-del:hover{background:var(--red);color:#2a0b0b}
+  .addbtn{margin:6px;background:transparent;border:1px dashed var(--line);color:var(--mut);
+    width:calc(100% - 12px);padding:9px;border-radius:8px}
+  .addbtn:hover{border-color:var(--teal);color:var(--teal)}
+  .empty{color:var(--mut);padding:12px 14px;font-style:italic}
+  .chk{display:flex;align-items:center;gap:6px}
+  .chk input{width:18px;height:18px}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+    background:var(--card2);border:1px solid var(--teal);color:var(--txt);
+    padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none}
+  .toast.show{opacity:1}
+  .toast.err{border-color:var(--red)}
+</style><style id="arabic-layout">
+body,input,button,select,textarea{font-family:Tahoma,Arial,sans-serif;letter-spacing:normal!important}
+body{line-height:1.65}h1,h2,h3,.label,.card-title{letter-spacing:normal!important}
+input[type=date],input[type=time],input[type=number],input[inputmode=decimal],code,pre{direction:ltr;unicode-bidi:isolate}
+input[type=text],textarea,.meal-name,.rep-summary{unicode-bidi:plaintext}
+code,pre{display:inline-block;text-align:left}pre{display:block;overflow:auto}
+.progress-bar,.hud-fill{margin-inline-start:0}
+.macro-value{direction:ltr;unicode-bidi:isolate}.card{min-width:0}canvas{max-width:100%}th,td{text-align:start}.meal-time{direction:ltr;unicode-bidi:isolate}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>🩺 إدارة السجلات</h1>
+    <span class="grow"></span>
+    <a href="/">→ لوحة المتابعة</a>
+  </div>
+  <div class="bar" style="margin-top:10px">
+    <span class="nav"><button onclick="shiftDay(-1)">◀</button></span>
+    <input type="date" id="datePick" onchange="loadDay(this.value)">
+    <span class="nav"><button onclick="shiftDay(1)">▶</button></span>
+    <button onclick="loadDay(todayStr)">اليوم</button>
+    <span class="grow"></span>
+    <button class="pill" onclick="freeze()">❄ حفظ ملخص اليوم</button>
+  </div>
+</header>
+<main style="padding-bottom:0">
+<section><h2>فترات الإجازة</h2><div class="rows">
+<p>تشمل الإجازة يومَي البداية والنهاية. تُستبعد من حسابات الأسبوع وعدّ التمارين والتذكيرات. تبقى السجلات اليومية محفوظة ومعروضة.</p>
+<form id="vacationForm" class="row">
+<label>البداية <input type="date" id="vacationStart" required></label>
+<label>النهاية <input type="date" id="vacationEnd" required></label>
+<label>ملاحظة <input id="vacationNote" maxlength="200" placeholder="مؤتمر أو إجازة"></label>
+<button class="btn-save" type="submit">إضافة إجازة</button>
+</form><div id="vacationList" aria-live="polite"></div>
+</div></section></main>
+<main id="app"><p class="empty">جارٍ التحميل…</p></main>
+<div class="toast" id="toast"></div>
+
+<script>
+async function loadVacations() {
+  const response=await fetch('/api/vacations');
+  if (!response.ok) throw new Error("تعذّر تحميل فترات الإجازة");
+  const data=await response.json();
+  const list=document.getElementById('vacationList'); list.replaceChildren();
+  if (!data.periods.length) list.textContent="لا توجد إجازات مسجلة.";
+  data.periods.forEach(period=>{
+    const row=document.createElement('div'); row.className='row';
+    const label=document.createElement('span');
+    label.textContent=period.start_date+' – '+period.end_date+(period.note?' · '+period.note:''); row.appendChild(label);
+    const remove=document.createElement('button'); remove.className='btn-del'; remove.textContent="حذف الإجازة";
+    remove.onclick=async()=>{ try { await api('/api/vacations',{action:'remove',id:period.id}); await loadVacations(); await loadDay(curDate); toast("حُذفت الإجازة؛ عادت الأيام إلى الحسابات"); } catch(e) { toast(e.message,true); } };
+    row.appendChild(remove); list.appendChild(row);
+  });
+}
+document.getElementById('vacationForm').onsubmit=async event=>{
+  event.preventDefault(); const button=event.target.querySelector('button'); button.disabled=true;
+  try {
+    await api('/api/vacations',{start_date:document.getElementById('vacationStart').value,end_date:document.getElementById('vacationEnd').value,note:document.getElementById('vacationNote').value});
+    await loadVacations(); await loadDay(curDate); toast("تم حفظ الإجازة");
+  } catch(e) { toast(e.message,true); } finally { button.disabled=false; }
+};
+loadVacations().catch(e=>{document.getElementById('vacationList').textContent=e.message;});
+let todayStr = "";
+let curDate  = "";
+let appTimezone = "UTC";
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+// Column config per table. type: text|num|check
+const TABLES = {
+  meals: { key:"meals", table:"meals", title:"🍽 الوجبات", add:true,
+    cols:[ {k:"time",label:"الوقت",w:"sm"},{k:"description",label:"الطعام",w:"lg"},
+           {k:"calories",label:"سعرة",w:"sm",num:1},{k:"protein_g",label:"بروتين",w:"sm",num:1},
+           {k:"carbs_g",label:"كربوهيدرات",w:"sm",num:1},{k:"fat_g",label:"دهون",w:"sm",num:1} ] },
+  supplements: { key:"supplements", table:"supplements", title:"💊 المكملات", add:true,
+    cols:[ {k:"name",label:"الاسم",w:"md"},{k:"taken",label:"تم تناوله",check:1} ] },
+  labs: { key:"labs", table:"lab_results", title:"🧪 نتائج التحاليل", add:true,
+    cols:[ {k:"test_name",label:"الفحص",w:"md"},{k:"value",label:"القيمة",w:"sm",num:1},
+           {k:"value_text",label:"النص",w:"sm"},{k:"unit",label:"الوحدة",w:"sm"},
+           {k:"ref_low",label:"الحد الأدنى",w:"sm",num:1},{k:"ref_high",label:"الحد الأعلى",w:"sm",num:1},
+           {k:"status",label:"الحالة",w:"sm"},{k:"category",label:"المجموعة",w:"md"} ] },
+  inbody: { key:"inbody", table:"inbody", title:"⚖️ تركيب الجسم InBody", add:true, single:1,
+    cols:[ {k:"weight_kg",label:"الوزن",w:"sm",num:1},{k:"smm_kg",label:"كتلة العضلات",w:"sm",num:1},
+           {k:"fat_pct",label:"الدهون ٪",w:"sm",num:1},{k:"bmi",label:"مؤشر كتلة الجسم",w:"sm",num:1},
+           {k:"visceral_fat_level",label:"الدهون الحشوية",w:"sm",num:1},{k:"bmr_kcal",label:"الأيض الأساسي",w:"sm",num:1},
+           {k:"inbody_score",label:"الدرجة",w:"sm",num:1} ] },
+  reports: { key:"reports", table:"medical_reports", title:"📄 التقارير الطبية", add:true,
+    cols:[ {k:"report_type",label:"النوع",w:"sm"},{k:"title",label:"العنوان",w:"md"},
+           {k:"raw_text",label:"الملخص",w:"lg"} ] },
+  garmin: { key:"garmin", table:"garmin_daily", title:"⌚ النشاط والنوم", add:true, single:1,
+    cols:[ {k:"steps",label:"الخطوات",w:"sm",num:1},{k:"sleep_hours",label:"النوم (ساعة)",w:"sm",num:1},
+           {k:"resting_hr",label:"نبض الراحة",w:"sm",num:1},{k:"hrv",label:"تباين نبض القلب",w:"sm",num:1},
+           {k:"body_battery_end",label:"طاقة الجسم",w:"sm",num:1} ] },
+  activities: { key:"activities", table:"activities", title:"🏋️ التمارين",
+    cols:[ {k:"name",label:"الاسم",w:"md"},{k:"type",label:"النوع",w:"sm"},
+           {k:"duration_min",label:"دقيقة",w:"sm",num:1},{k:"calories",label:"سعرة",w:"sm",num:1},
+           {k:"avg_hr",label:"متوسط النبض",w:"sm",num:1},{k:"max_hr",label:"أعلى نبض",w:"sm",num:1} ] },
+};
+const ORDER = ["meals","supplements","activities","garmin","inbody","labs","reports"];
+
+function toast(msg, err){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.className="toast show"+(err?" err":"");
+  setTimeout(()=>t.className="toast",1800);
+}
+async function api(path, body){
+  const r = await fetch(path, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok || j.error){ throw new Error(j.error||("HTTP "+r.status)); }
+  return j;
+}
+function val(input){
+  if(input.type==="checkbox") return input.checked?1:0;
+  let v=input.value.trim();
+  if(input.dataset.num) v=v.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c<="٩"?1632:1776))).replace(/٫/g,".");
+  if(input.dataset.num){ if(v==="") return null; const n=parseFloat(v); return isNaN(n)?null:n; }
+  return v===""? null : v;
+}
+function fieldsFromRow(rowEl){
+  const f={};
+  rowEl.querySelectorAll("[data-k]").forEach(i=>{ f[i.dataset.k]=val(i); });
+  return f;
+}
+
+function inputFor(c, value){
+  if(c.check){
+    const wrap=document.createElement("label"); wrap.className="chk";
+    const i=document.createElement("input"); i.type="checkbox"; i.checked=!!value; i.dataset.k=c.k;
+    wrap.appendChild(i); const s=document.createElement("span"); s.textContent="تم تناوله"; wrap.appendChild(s);
+    return wrap;
+  }
+  const f=document.createElement("div"); f.className="fld w-"+(c.w||"sm");
+  const l=document.createElement("label"); l.textContent=c.label; f.appendChild(l);
+  const i=document.createElement("input"); i.dataset.k=c.k; if(c.num) i.dataset.num="1";
+  i.value = (value===null||value===undefined)?"":value;
+  if(c.num) i.inputMode="decimal";
+  f.appendChild(i); return f;
+}
+
+function rowEl(cfg, item){
+  const row=document.createElement("div"); row.className="row";
+  cfg.cols.forEach(c=> row.appendChild(inputFor(c, item? item[c.k] : (c.k==="time"? nowHM():""))));
+  const act=document.createElement("div"); act.className="act";
+  const save=document.createElement("button"); save.className="btn-save"; save.textContent=item?"حفظ":"إضافة";
+  save.onclick=async()=>{
+    try{
+      const fields=fieldsFromRow(row);
+      if(item){ await api("/api/edit",{table:cfg.table,id:item.id,fields}); toast("تم الحفظ"); }
+      else { fields.date=curDate; const j=await api("/api/add",{table:cfg.table,fields}); toast("تمت الإضافة"); }
+      loadDay(curDate);
+    }catch(e){ toast(e.message,true); }
+  };
+  act.appendChild(save);
+  if(item){
+    const del=document.createElement("button"); del.className="btn-del"; del.textContent="✕";
+    del.onclick=async()=>{ if(!confirm("حذف هذا السجل؟"))return;
+      try{ await api("/api/delete",{table:cfg.table,id:item.id}); toast("تم الحذف"); loadDay(curDate); }
+      catch(e){ toast(e.message,true); } };
+    act.appendChild(del);
+  }
+  row.appendChild(act); return row;
+}
+
+function sectionEl(cfg, data){
+  const items = cfg.single ? (data[cfg.key]? [data[cfg.key]] : []) : (data[cfg.key]||[]);
+  const sec=document.createElement("section");
+  const h=document.createElement("h2");
+  h.innerHTML = cfg.title + ' <span class="count">'+items.length+'</span>';
+  sec.appendChild(h);
+  const rows=document.createElement("div"); rows.className="rows";
+  if(items.length===0){ const e=document.createElement("div"); e.className="empty"; e.textContent="لا توجد سجلات لهذا اليوم."; rows.appendChild(e); }
+  else items.forEach(it=> rows.appendChild(rowEl(cfg, it)));
+  sec.appendChild(rows);
+  if(cfg.add && !(cfg.single && items.length>0)){
+    const ab=document.createElement("button"); ab.className="addbtn"; ab.textContent="+ إضافة "+cfg.title.replace(/^[^ ]+ /,"").replace(/s$/,"");
+    ab.onclick=()=>{ rows.querySelector(".empty")?.remove(); rows.appendChild(rowEl(cfg, null)); };
+    sec.appendChild(ab);
+  }
+  return sec;
+}
+
+function renderSnapshot(data){
+  const s=data.snapshot;
+  const wrap=document.createElement("div"); wrap.className="snap"+(s?" frozen":"");
+  const t=data.meal_totals||{};
+  const g=data.garmin||{};
+  const head=s? "❄ ملخص نهاية اليوم المحفوظ" : "المجموع الحالي (لم يُحفظ كملخص بعد)";
+  wrap.innerHTML='<h2>'+head+' — '+data.date+'</h2>';
+  const grid=document.createElement("div"); grid.className="snap-grid";
+  const cells = s ? [
+    ["سعرة",s.calories],["البروتين",s.protein_g+"غ"],["الكربوهيدرات",s.carbs_g+"غ"],["الدهون",s.fat_g+"غ"],
+    ["الوجبات",s.meals_count],["الخطوات",s.steps??"—"],["النوم",(s.sleep_hours??"—")+"ساعة"],["الوزن",(s.weight_kg??"—")+"كغ"]
+  ] : [
+    ["سعرة",Math.round(t.calories||0)],["البروتين",Math.round(t.protein_g||0)+"غ"],
+    ["الكربوهيدرات",Math.round(t.carbs_g||0)+"غ"],["الدهون",Math.round(t.fat_g||0)+"غ"],
+    ["الوجبات",(data.meals||[]).length],["الخطوات",g.steps??"—"],
+    ["النوم",(g.sleep_hours??"—")+"ساعة"],["طاقة الجسم",g.body_battery_end??"—"]
+  ];
+  cells.forEach(([lbl,v])=>{ const d=document.createElement("div"); d.innerHTML="<b>"+esc(v)+"</b><span>"+esc(lbl)+"</span>"; grid.appendChild(d); });
+  wrap.appendChild(grid);
+  return wrap;
+}
+
+function render(data){
+  appTimezone = data.timezone || data.fasting?.timezone || "UTC";
+  curDate=data.date; document.getElementById("datePick").value=data.date;
+  const app=document.getElementById("app"); app.innerHTML="";
+  if (data.vacation) {
+    const banner=document.createElement("p"); banner.className="snap";
+    banner.textContent="إجازة — تُستبعد من حسابات الأسبوع ومجموع التمارين.";
+    app.appendChild(banner);
+  }
+  app.appendChild(renderSnapshot(data));
+  const fasting=data.fasting;
+  const fastingPanel=document.createElement('div'); fastingPanel.className='snap';
+  const heading=document.createElement('h2'); heading.textContent="مدة الصيام التقديرية · وفق السجلات الحالية";
+  fastingPanel.appendChild(heading);
+  const details=document.createElement('p');
+  details.textContent=fasting?.status==='estimated'
+    ? `${fasting.duration_label} — ${fasting.start.slice(0,16).replace('T',' ')} → ${fasting.end.slice(0,16).replace('T',' ')} (${fasting.timezone || 'UTC'}).`
+    : fasting?.note || "غير متاح";
+  fastingPanel.appendChild(details);
+  const note=document.createElement('p'); note.textContent="التقدير من أوقات الوجبات والعلامات خارج الخطة. قد يزيد التسجيل المتأخر أو الناقص المدة الظاهرة. صحّح التواريخ والأوقات أدناه لإعادة الحساب.";
+  fastingPanel.appendChild(note); app.appendChild(fastingPanel);
+  ORDER.forEach(k=> app.appendChild(sectionEl(TABLES[k], data)));
+}
+
+async function loadDay(date){
+  const q = date? ("?date="+encodeURIComponent(date)) : "";
+  try {
+    const r = await fetch("/api/day"+q);
+    if(r.status===401){ location.href="/login"; return; }
+    const data = await r.json();
+    if(data.error){ toast(data.error, true); return; }
+    if(!todayStr){ todayStr = data.is_today? data.date : todayStr; }
+    render(data);
+  } catch(e){ toast("تعذّر التحميل: "+e.message, true); }
+}
+function shiftDay(n){
+  if(!curDate) return;
+  const [y,m,d] = curDate.split('-').map(Number);
+  const dt = new Date(y, m-1, d+n);
+  const pad = v => String(v).padStart(2,'0');
+  loadDay(dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate()));
+}
+async function freeze(){
+  try{ await api("/api/snapshot?date="+encodeURIComponent(curDate),{}); toast("تم حفظ ملخص اليوم ❄"); loadDay(curDate); }
+  catch(e){ toast(e.message,true); }
+}
+function nowHM(){ return new Intl.DateTimeFormat("en-GB",{timeZone:appTimezone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date()); }
+
+// Bootstrap: the server decides today in the installation timezone.
+fetch("/api/day").then(r=>r.json()).then(d=>{ todayStr=d.date; render(d); })
+  .catch(()=>{ document.getElementById("app").innerHTML="<p class=\"empty\">تعذّر التحميل.</p>"; });
+</script>
+</body></html>

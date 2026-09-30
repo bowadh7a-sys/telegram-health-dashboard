@@ -1,0 +1,28 @@
+name = "personal-health-bot"
+main = "worker/index.js"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+# Use YOUR account, or let Wrangler select your logged-in account.
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+html_handling = "none"
+run_worker_first = true
+[[d1_databases]]
+binding = "HEALTH_DB"
+database_name = "personal-health"
+database_id = "REPLACE_WITH_YOUR_D1_ID"
+[[kv_namespaces]]
+binding = "HEALTH_KV"
+id = "REPLACE_WITH_YOUR_KV_ID"
+
+# Cron is intentionally disabled until onboarding and notification testing finish.
+# [triggers]
+# crons = ["*/15 * * * *"]
+
+[vars]
+# EXAMPLES ONLY: replace before deployment. No nutrition trial is active.
+# Timezone, baseline nutrition and supplements are configured in worker/config.js.
+# Gemini model is configured in worker/config.js; GEMINI_MODEL optionally overrides it.

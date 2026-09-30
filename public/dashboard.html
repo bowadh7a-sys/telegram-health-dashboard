@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health Dashboard</title>
+  <script src="/vendor/chart.umd.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(1100px 620px at 50% -12%, #12283E 0%, #0D1B2A 58%) fixed, #0D1B2A;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px;
+    }
+    h1 {
+      color: var(--accent);
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .last-updated { font-size: 0.73rem; color: var(--muted); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card-title {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .card-title-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+    .card-title-row .card-title { margin-bottom:0; }
+    .mini-btn { background:var(--line); border:1px solid #2A4B63; border-radius:7px; color:var(--muted); padding:5px 9px; font-size:0.68rem; cursor:pointer; }
+    .mini-btn:hover { border-color:var(--accent); color:var(--accent); }
+    .mini-btn:disabled { opacity:.55; cursor:default; }
+    .big-number {
+      font-size: 2.6rem;
+      font-weight: 700;
+      line-height: 1;
+      color: #fff;
+    }
+    .big-number-unit {
+      font-size: 1rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .progress-bar-wrap {
+      background: var(--line);
+      border-radius: 6px;
+      height: 8px;
+      margin: 10px 0 12px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      border-radius: 6px;
+      background: var(--accent);
+      transition: width 0.6s ease;
+      min-width: 0;
+    }
+    .progress-bar.over { background: #FF6B6B; }
+    .target-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .macro-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.86rem;
+    }
+    .macro-row:last-child { border-bottom: none; }
+    .macro-label { color: var(--muted); }
+    .macro-value { font-weight: 600; }
+    .macro-value.warn { color: #FF6B6B; }
+    .macro-value.ok  { color: var(--accent); }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 16px;
+    }
+    .stat-item { display: flex; flex-direction: column; gap: 3px; }
+    .stat-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .stat-value { font-size: 1.05rem; font-weight: 600; }
+    .stat-value.na { color: var(--muted); }
+    .supp-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .supp-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--line);
+      border: 1px solid #2A4B63;
+      border-radius: 8px;
+      padding: 9px 13px;
+      color: var(--text);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, color 0.2s;
+      flex: 1 1 140px;
+      text-align: left;
+    }
+    .supp-btn:hover { border-color: var(--accent); }
+    .supp-btn:disabled { opacity: 0.6; cursor: default; }
+    .supp-btn.taken {
+      background: #0D2D2B;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .supp-check {
+      width: 17px;
+      height: 17px;
+      border: 2px solid var(--muted);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.6rem;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .supp-btn.taken .supp-check {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #0D1B2A;
+      font-weight: 700;
+    }
+    .meal-item {
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .meal-item:last-child { border-bottom: none; }
+    .meal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 3px;
+    }
+    .meal-name { font-size: 0.88rem; }
+    .meal-time { font-size: 0.7rem; color: var(--muted); }
+    .meal-macros { font-size: 0.73rem; color: var(--muted); }
+    .chart-wrap { position: relative; height: 200px; }
+    .chart-wrap.large { height: clamp(300px, 42vh, 430px); }
+    .trend-card { grid-column: span 2; }
+    .trend-controls { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+    .trend-btn {
+      background:var(--line); border:1px solid #2A4B63; border-radius:999px;
+      color:var(--muted); padding:5px 10px; font-size:0.68rem; font-weight:700;
+      cursor:pointer; transition:background .2s, border-color .2s, color .2s, transform .2s;
+    }
+    .trend-btn:hover { border-color:var(--accent); color:var(--accent); transform:translateY(-1px); }
+    .trend-btn.active { background:var(--accent); border-color:var(--accent); color:#0D1B2A; }
+    .trend-summary { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:2px 0 14px; }
+    .trend-stat { background:#0F2233; border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+    .trend-stat .tv { font-size:1.15rem; font-weight:800; color:var(--text); line-height:1.1; }
+    .trend-stat .tl { font-size:0.64rem; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; margin-top:4px; }
+    .trend-stat .td { font-size:0.72rem; margin-top:5px; color:var(--muted); }
+    .trend-stat .td.up { color:#FF8A8A; } .trend-stat .td.down { color:var(--accent); } .trend-stat .td.flat { color:var(--muted); }
+    /* Today's workout hero */
+    .tw-hero { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:6px; }
+    .tw-stat { background:#0F2233; border:1px solid var(--line); border-radius:12px;
+      padding:10px 14px; min-width:96px; flex:1; }
+    .tw-stat .v { font-size:1.35rem; font-weight:700; color:var(--accent); }
+    .tw-stat .l { font-size:0.66rem; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+    .tw-sessions { font-size:0.78rem; color:var(--muted); margin-top:8px; }
+    .tw-sessions span { display:inline-block; background:#13283A; border-radius:8px;
+      padding:4px 9px; margin:3px 4px 0 0; }
+    /* Workout split tags */
+    .split-badge { display:inline-block; background:#0E2E2B; color:var(--accent);
+      border:1px solid #135049; border-radius:20px; padding:3px 10px; margin:0 5px 5px 0;
+      font-size:0.7rem; font-weight:700; letter-spacing:.04em; }
+    .split-row { margin:0 0 8px; }
+    /* Daily summary slider */
+    .day-strip { display:flex; gap:10px; overflow-x:auto; padding:4px 2px 10px;
+      scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
+    .day-strip::-webkit-scrollbar { height:6px; }
+    .day-strip::-webkit-scrollbar-thumb { background:var(--line); border-radius:3px; }
+    .day-chip { flex:0 0 auto; scroll-snap-align:start; width:128px;
+      background:#0F2233; border:1px solid var(--line); border-radius:14px; padding:12px; }
+    .day-chip.today { border-color:var(--accent); box-shadow:0 0 0 1px var(--line); }
+    .day-chip .dc-date { font-size:0.7rem; color:var(--muted); margin-bottom:8px; }
+    .day-chip .dc-row { display:flex; justify-content:space-between; font-size:0.74rem;
+      color:var(--muted); padding:2px 0; }
+    .day-chip .dc-row b { color:var(--text); font-weight:600; }
+    .ws-indicator { display: flex; align-items: center; gap: 6px; }
+    .ws-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #FF6B6B;
+      transition: background 0.4s;
+      flex-shrink: 0;
+    }
+    .ws-dot.connected { background: var(--accent); }
+    .ws-label { font-size: 0.73rem; color: var(--muted); }
+    .empty-state { color: var(--muted); font-size: 0.83rem; padding: 6px 0; }
+    /* Health snapshot hero */
+    .snapshot { background: linear-gradient(135deg,#0C1E2E,#0A1622); }
+    .snap-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:10px; }
+    .snap-cell { background:#0F2233; border:1px solid var(--line); border-radius:14px; padding:12px 14px; }
+    .snap-cell .sv { font-size:1.45rem; font-weight:700; color:var(--text); line-height:1.1; }
+    .snap-cell .sl { font-size:0.64rem; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-top:3px; }
+    .snap-cell .sd { font-size:0.72rem; margin-top:2px; }
+    .sd.up { color:#FF8A8A; } .sd.down { color:var(--accent); } .sd.flat { color:var(--muted); }
+    .snap-cell .sv.good { color:var(--accent); } .snap-cell .sv.warn { color:#FFB454; } .snap-cell .sv.bad { color:#FF6B6B; }
+    .snap-alert { margin-top:12px; padding:10px 14px; border-radius:12px;
+      background:#3A1620; border:1px solid #5A1F2E; color:#FF9AA8; font-size:0.82rem; }
+    /* Intake, recovery & logging: transparent visual cues, not a clinical score. */
+    .hud-card { background:var(--surface); border-color:var(--line); }
+    .hud-note { color:var(--muted); font-size:.72rem; line-height:1.4; margin:-6px 0 12px; }
+    .hud-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+    .hud-meter { background:#0C1926; border:1px solid var(--line); border-radius:10px; padding:11px 12px; min-width:0; }
+    .hud-label { color:var(--muted); font-size:.66rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase; }
+    .hud-track { height:9px; background:var(--line); border-radius:999px; margin:9px 0 7px; overflow:hidden; }
+    .hud-fill { height:100%; border-radius:inherit; transition:width .6s ease; }
+    .hud-fill.fuel { background:var(--fuel); }
+    .hud-fill.energy { background:var(--energy); }
+    .hud-fill.momentum { background:var(--momentum); }
+    .hud-fill.fasting { background:var(--fasting); }
+    .hud-scale { display:flex; justify-content:space-between; color:var(--muted); font-size:.65rem; margin-top:6px; }
+    @media (min-width:701px) and (max-width:1100px) { .hud-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    .hud-value { color:var(--text); font-size:.79rem; line-height:1.35; min-height:2.15em; }
+    .hud-chips { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
+    .hud-chip { color:var(--muted); background:#13283A; border:1px solid #27445A; border-radius:999px; padding:4px 9px; font-size:.68rem; }
+    /* Lab panels */
+    .lab-panel { margin-bottom:16px; }
+    .lab-panel:last-child { margin-bottom:0; }
+    .lab-panel-title { font-size:0.7rem; color:var(--accent); text-transform:uppercase; letter-spacing:.06em;
+      font-weight:700; margin:0 0 6px; border-bottom:1px solid #15293B; padding-bottom:5px; }
+    .lab-row { display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #14283A; }
+    .lab-row:last-child { border-bottom:none; }
+    .lab-row .ln { flex:1; color:var(--text); font-size:0.84rem; }
+    .lab-row .lv { font-weight:700; font-size:0.9rem; min-width:74px; text-align:right; }
+    .lab-row .lr { color:var(--muted); font-size:0.72rem; min-width:78px; text-align:right; }
+    .lab-row .spark { width:60px; height:20px; }
+    .lab-row.high .lv { color:#FF6B6B; } .lab-row.low .lv { color:#FFB454; } .lab-row.normal .lv { color:var(--text); }
+    .lab-pill { font-size:0.62rem; padding:2px 7px; border-radius:20px; text-transform:uppercase; letter-spacing:.04em; }
+    .lab-pill.high { background:#3A1620; color:#FF8A8A; } .lab-pill.low { background:#3A2A12; color:#FFB454; }
+    .lab-pill.normal { background:#13283A; color:var(--muted); }
+    /* Reports */
+    .rep-card { background:#0F2233; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px; cursor:pointer; }
+    .rep-card:last-child { margin-bottom:0; }
+    .rep-top { display:flex; align-items:center; gap:8px; margin-bottom:5px; }
+    .rep-badge { font-size:0.6rem; text-transform:uppercase; letter-spacing:.05em; padding:2px 8px;
+      border-radius:20px; background:#13344A; color:#5FC8E8; }
+    .rep-badge.lab { background:#13402F; color:#4FE0A0; }
+    .rep-badge.radiology { background:#3A2348; color:#C89AE8; }
+    .rep-date { font-size:0.7rem; color:var(--muted); margin-left:auto; }
+    .rep-title { font-size:0.9rem; color:var(--text); margin-bottom:4px; }
+    .rep-summary { font-size:0.78rem; color:var(--muted); line-height:1.5; }
+    .rep-summary.clamp { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .lab-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    .lab-table th { text-align: left; color: var(--muted); font-size: 0.65rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 0 0 8px 0; }
+    .lab-table td { padding: 6px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    .lab-table tr:last-child td { border-bottom: none; }
+    .lab-test { color: var(--text); }
+    .lab-val { font-weight: 600; text-align: right; padding-right: 8px; }
+    .lab-unit { color: var(--muted); font-size: 0.74rem; }
+    .lab-ref { color: var(--muted); font-size: 0.72rem; text-align: right; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+    .badge.normal { background: #0D2D2B; color: var(--accent); }
+    .badge.high { background: #2D1515; color: #FF6B6B; }
+    .badge.low { background: #1D2510; color: #F5A623; }
+    .lab-category { font-size: 0.62rem; font-weight: 700; color: var(--accent); letter-spacing: 0.12em; text-transform: uppercase; padding: 10px 0 4px; }
+    .report-item { padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .report-item:last-child { border-bottom: none; }
+    .report-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+    .report-type { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
+    .report-date { font-size: 0.7rem; color: var(--muted); }
+    .report-title { font-size: 0.85rem; color: var(--text); margin-bottom: 3px; }
+    .report-snippet { font-size: 0.74rem; color: var(--muted); line-height: 1.4; }
+    .tab-bar { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn { background: var(--line); border: 1px solid #2A4B63; border-radius: 6px; padding: 5px 12px; color: var(--muted); font-size: 0.74rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #0D1B2A; }
+    /* ── Visual hierarchy pass (Tier 1) ───────────────────────────── */
+    .card { transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease; }
+    .card:hover { border-color: #27506b; }
+    .card.hero {
+      background: linear-gradient(158deg, #17324b 0%, #132537 100%);
+      border-color: #285570;
+      box-shadow: 0 10px 34px rgba(0,0,0,0.28);
+    }
+    .card.hero .card-title { color: var(--accent); }
+    .card.status-good { border-left: 3px solid var(--accent); }
+    .card.status-warn { border-left: 3px solid #FFB454; }
+    .card.status-bad  { border-left: 3px solid #FF6B6B; }
+    .grid > .card { animation: cardIn .48s ease both; }
+    .grid > .card:nth-child(2) { animation-delay:.04s; }
+    .grid > .card:nth-child(3) { animation-delay:.08s; }
+    .grid > .card:nth-child(4) { animation-delay:.12s; }
+    .grid > .card:nth-child(5) { animation-delay:.16s; }
+    .grid > .card:nth-child(6) { animation-delay:.20s; }
+    .card:hover { transform: translateY(-1px); }
+    @keyframes cardIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+    .big-number.big-hero { font-size: 3.2rem; }
+    .status-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.64rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; padding: 3px 10px; border-radius: 20px;
+    }
+    .status-chip::before { content:''; width:7px; height:7px; border-radius:50%; background: currentColor; }
+    .status-chip.good { background: #0D2D2B; color: var(--accent); }
+    .status-chip.warn { background: #3A2A12; color: #FFB454; }
+    .status-chip.bad  { background: #3A1620; color: #FF8A8A; }
+    .progress-bar.warn { background: #FFB454; }
+    .snapshot {
+      background: linear-gradient(158deg, #163049 0%, #122233 100%);
+      border-color: #285570;
+      box-shadow: 0 10px 34px rgba(0,0,0,0.28);
+    }
+    .snapshot .card-title { color: var(--accent); }
+    @media (max-width: 760px) {
+      .trend-card { grid-column: 1 / -1; }
+      .trend-summary { grid-template-columns:1fr; }
+      .hud-grid { grid-template-columns:1fr; }
+    }
+    @media (max-width: 380px) {
+      .big-number { font-size: 2rem; }
+      .big-number.big-hero { font-size: 2.4rem; }
+      .grid { grid-template-columns: 1fr; }
+      .trend-card { grid-column: 1 / -1; }
+      .trend-summary { grid-template-columns:1fr; }
+      .chart-wrap.large { height: 300px; }
+      body { padding: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+      .card:hover, .trend-btn:hover { transform:none; }
+    }
+
+    :root { color-scheme:dark; --page:#0e1822; --surface:#172431; --text:#edf3f7; --muted:#afbdc9; --line:#344858; --accent:#5ad8c4; --bad:#ff9898; --fuel:#f4b85b; --protein:#5ad8c4; --fat:#b6a0de; --energy:#79b5f8; --momentum:#79cb94; --fasting:#a0b4cf; }
+    :root[data-theme="light"] { color-scheme:light; --page:#f3f5f4; --surface:#fff; --text:#192f36; --muted:#52666e; --line:#d3dfdd; --accent:#007c6b; --bad:#b13232; --fuel:#9a620b; --protein:#007c6b; --fat:#786098; --energy:#2d70b5; --momentum:#307847; --fasting:#596f8c; }
+    body { background:var(--page); color:var(--text); padding:32px; max-width:1280px; margin:auto; line-height:1.5; }
+    h1 { color:var(--text); font-size:1.75rem; letter-spacing:-.03em; }
+    .eyebrow { font-size:.75rem; color:var(--accent); letter-spacing:.12em; font-weight:700; margin-bottom:4px; }
+    .header { gap:24px; margin-bottom:28px; align-items:flex-start; }
+    .header-right { flex-wrap:wrap; gap:10px; max-width:640px; justify-content:flex-end; }
+    .header a, .header button { font-size:.875rem !important; padding:8px 12px !important; color:var(--muted) !important; border:1px solid var(--line) !important; border-radius:8px; min-height:44px; }
+    .last-updated,.ws-label { font-size:.8rem; }
+    .view-nav { display:flex; gap:8px; margin-bottom:24px; border-bottom:1px solid var(--line); padding-bottom:12px; }
+    .view-nav button { border:0; background:transparent; color:var(--muted); font:inherit; font-weight:600; padding:10px 20px; border-radius:8px; cursor:pointer; }
+    .view-nav button[aria-current] { background:var(--accent); color:var(--page); }
+    [hidden] { display:none !important; }
+    :focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
+    .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+    .card { padding:24px; min-width:0; animation:none !important; }
+    .card:hover { transform:none; }
+    .card.hero,.snapshot { background:var(--surface); box-shadow:none; border-color:var(--line); }
+    #overviewCard { grid-column:1 / -1; border-top:3px solid var(--accent); }
+    .card-title { font-size:1.05rem; color:var(--text); text-transform:none; letter-spacing:0; margin-bottom:20px; }
+    .nutrition-grid { display:grid; grid-template-columns:1fr 1fr; gap:48px; margin-top:24px; }
+    .big-number.big-hero { font-size:3.75rem; color:var(--text); margin:12px 0; font-variant-numeric:tabular-nums; letter-spacing:-.04em; }
+    .macro-row { font-size:1rem; padding:8px 0; border:0; gap:12px; }
+    .macro-value { font-size:1.125rem; font-variant-numeric:tabular-nums; }
+    .macro-value.warn { color:var(--bad); }
+    .remaining,.target-row { font-size:.875rem; color:var(--muted); }
+    .remaining { margin-bottom:12px; }
+    .progress-bar-wrap { height:8px; margin:10px 0; }
+    .fasting-block { display:grid; grid-template-columns:1fr 1fr; gap:48px; border-top:1px solid var(--line); padding-top:20px; margin-top:20px; }
+    #fastingValue { font-size:2rem; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+    #fastingSummary { font-size:.875rem; color:var(--muted); align-self:center; }
+    #vacationNote { background:var(--page); border-left:3px solid var(--accent); padding:12px 16px; font-size:.875rem; }
+    #todayDate { font-size:.95rem !important; }
+    .stat-label,.snap-cell .sl,.trend-stat .tl,.tw-stat .l { font-size:.875rem; text-transform:none; letter-spacing:0; }
+    .stat-value { font-size:1.35rem; }
+    .empty-state,.meal-macros,.meal-time,.rep-summary,.hud-note,.hud-value,.day-chip .dc-row { font-size:.875rem; color:var(--muted); }
+    .meal-name { font-size:1rem; font-weight:600; }
+    .meal-item { padding:16px 0; }
+    .meal-header { gap:16px; align-items:baseline; }
+    .meal-name { overflow-wrap:anywhere; }
+    .meal-time { white-space:nowrap; }
+    .meal-name small { display:block; font-size:.8rem; font-weight:400; color:var(--muted) !important; }
+    .supp-btn,.mini-btn,.trend-btn,.tab-btn { font-size:.875rem; min-height:44px; }
+    .supp-btn,.trend-stat,.snap-cell,.day-chip,.hud-meter { background:var(--page); color:var(--text); border-color:var(--line); }
+    .supp-btn.taken { background:var(--surface); color:var(--accent); border-color:var(--accent); }
+    .status-chip { font-size:.8rem; text-transform:none; letter-spacing:0; }
+    .load-notice { color:var(--muted); background:var(--surface); padding:12px 16px; border:1px solid var(--line); border-radius:8px; margin-bottom:20px; }
+    .lab-table { font-size:.95rem; }
+    .lab-table th { font-size:.8rem !important; }
+    .rep-card { background:var(--page); }
+    .hud-label,.hud-scale,.hud-chip { font-size:.8rem; }
+    #view-progress > .card:has(#ibWeight) { grid-column:1 / -1; }
+    #view-progress > .card:has(#ibWeight) .stat-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    :root[data-theme="light"] .status-chip { background:var(--page); color:var(--text); }
+    :root[data-theme="light"] .split-badge { background:var(--page); color:var(--accent); border-color:var(--line); }
+    @media(max-width:760px) {
+      body { padding:16px; }
+      .header-right { justify-content:flex-start; }
+      .grid { grid-template-columns:1fr; }
+      .nutrition-grid,.fasting-block { gap:24px; }
+      .card { padding:20px; }
+      .view-nav button { padding:10px 12px; font-size:.9rem; }
+    }
+    @media(max-width:480px) {
+      .nutrition-grid,.fasting-block { grid-template-columns:1fr; gap:16px; }
+      .big-number.big-hero { font-size:3.25rem; }
+      .card-title-row { flex-wrap:wrap; }
+      #view-progress > .card:has(#ibWeight) .stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    .tw-stat,.tw-sessions span,.hud-chip { background:var(--page); color:var(--text); }
+    .day-chip { width:180px; }
+    .big-number-unit { letter-spacing:0; margin-left:8px; }
+    .ws-dot.connected { background:var(--accent); animation:none; }
+    .trend-btn.active,.tab-btn.active { color:var(--page); }
+    :root[data-theme="light"] .snap-cell .up,:root[data-theme="light"] .snap-cell .bad,:root[data-theme="light"] .trend-stat .td.up { color:var(--bad); }
+    #weeklyControl [style],#trendSummary .tv span,#labsContainer th,#labsDate { color:var(--muted) !important; }
+    #weeklyControl strong,#weeklyControl b { color:var(--text); }
+    .lab-reading.high,.lab-reading.low,.lab-reading.critical { color:var(--bad) !important; }
+    /* Stable metric colors; red is reserved for exceeded limits and errors. */
+    #calsBar { background:var(--fuel); }
+    #proteinBar { background:var(--protein); }
+    #fatBar { background:var(--fat); }
+    #calsBar.over,#fatBar.over { background:var(--bad); }
+    #proteinVal.ok { color:var(--protein); }
+    #fatVal.ok { color:var(--fat); }
+    #fastingValue { color:var(--fasting); }
+    .hud-meter:has(.fuel) .hud-label { color:var(--fuel); }
+    .hud-meter:has(.energy) .hud-label { color:var(--energy); }
+    .hud-meter:has(.momentum) .hud-label { color:var(--momentum); }
+    .hud-meter:has(.fasting) .hud-label { color:var(--fasting); }
+    .hud-track { background:var(--line); }
+    .card.status-good { border-left-color:var(--protein); }
+    .card.status-warn { border-left-color:var(--fuel); }
+    .card.status-bad { border-left-color:var(--bad); }
+    .status-chip.good { color:var(--protein); background:var(--page); }
+    .status-chip.warn { color:var(--fuel); background:var(--page); }
+    .status-chip.bad { color:var(--bad); background:var(--page); }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div><p class="eyebrow">YOUR DAILY RECORD</p><h1>Health Dashboard</h1></div>
+  <div class="header-right">
+    <button class="mini-btn" id="themeToggle" aria-pressed="false">Light mode</button>
+    <div class="ws-indicator">
+      <div class="ws-dot" id="wsDot"></div>
+      <span class="ws-label" id="wsStatus">connecting…</span>
+    </div>
+    <span class="last-updated">Updated: <span id="lastUpdated">—</span></span>
+    <a href="/api/export/meals.csv" style="font-size:0.72rem;color:#2dd4bf;text-decoration:none;border:1px solid #2dd4bf;border-radius:6px;padding:4px 10px;">⇩ Export intake CSV</a>
+    <a href="/api/export/training.csv" style="font-size:0.72rem;color:#2dd4bf;text-decoration:none;border:1px solid #2dd4bf;border-radius:6px;padding:4px 10px;">⇩ Export training CSV</a>
+    <a href="/manage" style="font-size:0.72rem;color:#2dd4bf;text-decoration:none;border:1px solid #2dd4bf;border-radius:6px;padding:4px 10px;">✏️ Manage / History</a>
+    <a href="/logout" style="font-size:0.72rem;color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:4px 10px;">Sign out</a>
+  </div>
+</div>
+
+<main>
+<nav class="view-nav" aria-label="Dashboard views">
+<button id="nav-today" data-view="today" aria-current="page" aria-controls="view-today">Today</button>
+<button id="nav-progress" data-view="progress" aria-controls="view-progress">Progress</button>
+<button id="nav-records" data-view="records" aria-controls="view-records">Health records</button>
+</nav>
+<div class="load-notice" id="loadNotice" role="status">Loading your dashboard…</div>
+
+<section class="view-panel grid" id="view-today" aria-labelledby="nav-today">
+  <!-- TODAY OVERVIEW -->
+  <div class="card hero" id="overviewCard">
+    <div class="card-title-row">
+      <h2 class="card-title">Today’s nutrition</h2>
+      <span class="status-chip" id="calsStatus" style="display:none;"></span>
+    </div>
+    <div id="todayDate" style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">—</div>
+    <div id="vacationNote" role="note" hidden style="margin-bottom:14px;color:var(--muted)"></div>
+
+    <div class="nutrition-grid"><div class="calorie-block"><div class="macro-label">Calories eaten</div>
+    <div class="big-number big-hero"><span id="calsIn">—</span><span class="big-number-unit"> kcal</span></div>
+    <div class="target-row">
+      <span>Target: <span id="calsTarget">—</span> kcal</span>
+      <span id="calsPct">—</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="calsBar" style="width:0%"></div>
+    </div>
+    <p class="remaining" id="caloriesRemaining"></p></div><div class="macro-block">
+    <div class="macro-row">
+      <span class="macro-label">Protein</span>
+      <span class="macro-value" id="proteinVal">—</span>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="proteinBar"></div></div><p class="remaining" id="proteinRemaining"></p>
+    <div class="macro-row">
+      <span class="macro-label">Fat limit</span>
+      <span class="macro-value" id="fatVal">—</span>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="fatBar"></div></div><p class="remaining" id="fatRemaining"></p>
+    <div class="macro-row">
+      <span class="macro-label">Carbs</span>
+      <span class="macro-value" id="carbsVal">—</span>
+    </div></div></div>
+    <div class="fasting-block"><div><div class="macro-label">Overnight fast · estimated</div><strong id="fastingValue">Waiting for logs</strong></div><div id="fastingSummary"></div></div>
+  </div>
+
+  <section class="card hud-card" style="grid-column: 1 / -1;" aria-labelledby="hudTitle">
+    <h2 class="card-title" id="hudTitle">Intake, recovery & logging</h2>
+    <p class="hud-note">Quick visual cues from your logged data — not a health or clinical score.</p>
+    <div class="hud-grid">
+      <div class="hud-meter">
+        <div class="hud-label">Fuel</div>
+        <div class="hud-track" aria-hidden="true"><div class="hud-fill fuel" id="hudFuelBar" style="width:0%"></div></div>
+        <div class="hud-value" id="hudFuelValue">Loading intake…</div>
+      </div>
+      <div class="hud-meter">
+        <div class="hud-label">Energy</div>
+        <div class="hud-track" aria-hidden="true"><div class="hud-fill energy" id="hudEnergyBar" style="width:0%"></div></div>
+        <div class="hud-value" id="hudEnergyValue">Loading recovery data…</div>
+      </div>
+      <div class="hud-meter">
+        <div class="hud-label">Momentum</div>
+        <div class="hud-track" aria-hidden="true"><div class="hud-fill momentum" id="hudMomentumBar" style="width:0%"></div></div>
+        <div class="hud-value" id="hudMomentumValue">Loading weekly log…</div>
+      </div>
+      <div class="hud-meter">
+        <div class="hud-label">Overnight fast · estimated</div>
+        <div class="hud-track" aria-hidden="true"><div class="hud-fill fasting" id="hudFastingBar" style="width:0%"></div></div>
+        <div class="hud-value" id="hudFastingValue">Waiting for meal logs…</div>
+        <div class="hud-scale"><span>0 h</span><span>24 h scale · not a target</span></div>
+      </div>
+    </div>
+    <div class="hud-chips" aria-label="Weekly activity markers">
+      <span class="hud-chip" id="hudTraining">Training 0</span>
+      <span class="hud-chip" id="hudFoodOff">Food Off 0</span>
+      <span class="hud-chip" id="hudCheatMeals">Cheat Meals 0</span>
+    </div>
+  </section>
+
+  <!-- MEALS LOG -->
+  <div class="card">
+    <h2 class="card-title">Meals Log</h2>
+    <div id="mealsLog"><span class="empty-state">No meals logged today</span></div>
+  </div>
+
+  <!-- TODAY'S WORKOUT (second line) -->
+  <div class="card">
+    <h2 class="card-title">Today's Workout</h2>
+    <div id="todayWorkout"><span class="empty-state">No workout logged today</span></div>
+  </div>
+
+  <!-- SUPPLEMENTS -->
+  <div class="card">
+    <h2 class="card-title">Supplements</h2>
+    <div class="supp-grid" id="suppGrid"></div>
+  </div>
+
+</section>
+<section class="view-panel grid" id="view-progress" aria-labelledby="nav-progress" hidden>
+  <div class="card" style="grid-column: 1 / -1; border-color:rgba(45,212,191,.32);">
+    <h2 class="card-title">Weekly summary</h2>
+    <div id="weeklyControl"><span class="empty-state">Loading weekly review…</span></div>
+  </div>
+
+  <!-- INBODY LATEST -->
+  <div class="card">
+    <h2 class="card-title">InBody Latest</h2>
+    <div class="stat-grid">
+      <div class="stat-item">
+        <span class="stat-label">Weight</span>
+        <span class="stat-value" id="ibWeight">—</span>
+        <span class="target-row">Target: <span id="ibWeightTarget">—</span> kg</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">SMM</span>
+        <span class="stat-value" id="ibSmm">—</span>
+        <span class="target-row">Target: <span id="ibSmmTarget">—</span> kg</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Body Fat %</span>
+        <span class="stat-value" id="ibFatPct">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Visceral Fat</span>
+        <span class="stat-value" id="ibVisceral">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">BMI</span>
+        <span class="stat-value" id="ibBmi">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">InBody Score</span>
+        <span class="stat-value" id="ibScore">—</span>
+      </div>
+    </div>
+    <div style="font-size:0.68rem;color:var(--muted);margin-top:12px;" id="ibDate"></div>
+  </div>
+
+  <!-- BODY COMP TREND -->
+  <div class="card trend-card">
+    <div class="card-title-row">
+      <h2 class="card-title">Body composition trend</h2>
+      <div class="trend-controls" aria-label="Trend range">
+        <button class="trend-btn" data-range="3">3</button>
+        <button class="trend-btn active" data-range="6">6</button>
+        <button class="trend-btn" data-range="all">All</button>
+      </div>
+    </div>
+    <div class="trend-summary" id="trendSummary"></div>
+    <div class="chart-wrap large">
+      <canvas id="trendChart"></canvas>
+    </div>
+    <div class="trend-controls" aria-label="Trend metric" style="margin-top:12px;justify-content:flex-start;">
+      <button class="trend-btn active" data-metric="all">All</button>
+      <button class="trend-btn" data-metric="weight">Weight</button>
+      <button class="trend-btn" data-metric="smm">Muscle</button>
+      <button class="trend-btn" data-metric="fat">Fat %</button>
+    </div>
+  </div>
+
+  <!-- WORKOUT HISTORY (end of page) -->
+  <div class="card" style="grid-column: 1 / -1;">
+    <h2 class="card-title">Daily Summary &amp; Workout History</h2>
+    <div class="day-strip" id="dayStrip"></div>
+    <details style="margin-top:14px;">
+      <summary style="cursor:pointer;font-size:0.72rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;">Recent Workouts</summary>
+      <div id="workoutsContainer" style="margin-top:8px;"><span class="empty-state">No workouts logged</span></div>
+    </details>
+  </div>
+
+
+
+</section>
+<section class="view-panel grid" id="view-records" aria-labelledby="nav-records" hidden>
+  <!-- HEALTH SNAPSHOT -->
+  <div class="card snapshot" style="grid-column: 1 / -1;">
+    <h2 class="card-title">Health Snapshot</h2>
+    <div class="snap-grid" id="snapGrid"></div>
+    <div class="snap-alert" id="snapAlert" style="display:none;"></div>
+  </div>
+
+  <!-- GARMIN TODAY -->
+  <div class="card">
+    <div class="card-title-row">
+      <h2 class="card-title">Activity & sleep</h2>
+      <button class="mini-btn" id="garminSyncBtn" onclick="syncGarminNow()">Sync now</button>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-item">
+        <span class="stat-label">Steps</span>
+        <span class="stat-value" id="gSteps">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Active Cal</span>
+        <span class="stat-value" id="gActiveCal">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Sleep Score</span>
+        <span class="stat-value" id="gSleepScore">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Sleep Hours</span>
+        <span class="stat-value" id="gSleepHours">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">HRV</span>
+        <span class="stat-value" id="gHrv">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Resting HR</span>
+        <span class="stat-value" id="gRestingHr">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Body Battery</span>
+        <span class="stat-value" id="gBodyBattery">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Stress Avg</span>
+        <span class="stat-value" id="gStress">—</span>
+      </div>
+    </div>
+    <div class="empty-state" style="margin-top:10px" id="garminSyncStatus">Tracker data is optional</div>
+  </div>
+
+  <!-- LABS -->
+  <div class="card" style="grid-column: 1 / -1;">
+    <h2 class="card-title">Lab Results</h2>
+    <div id="labsDate" style="font-size:0.75rem;color:var(--muted);margin-bottom:12px;">—</div>
+    <div id="labsContainer"><span class="empty-state">Loading…</span></div>
+  </div>
+
+  <!-- REPORTS -->
+  <div class="card" style="grid-column: 1 / -1;">
+    <h2 class="card-title">Medical Reports</h2>
+    <div id="reportsContainer"><span class="empty-state">Loading…</span></div>
+  </div>
+
+</section>
+</main>
+
+<script>
+const wsUrl = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
+const PROTEIN_MIN = 120;
+const FAT_MAX = 70;
+const CALS_TARGET = 2000;
+
+let trendChart = null;
+
+function el(id) { return document.getElementById(id); }
+function fmt(v, d = 1) { return (v == null) ? '—' : Number(v).toFixed(d); }
+function fmtInt(v) { return (v == null) ? '—' : Math.round(v).toLocaleString(); }
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+// ── Overview ──────────────────────────────────────────────────────────────────
+function fastingText(fasting) {
+  return fasting?.status === 'estimated' ? fasting.duration_label : '—';
+}
+function updateFasting(data) {
+  const fasting = data.summary?.fasting;
+  const box = el('fastingSummary');
+  const value = el('fastingValue');
+  if (value) value.textContent = fasting?.status === 'estimated' ? fasting.duration_label : 'Waiting for logs';
+  if (!fasting) { box.textContent='Estimated overnight fast: unavailable'; return; }
+  box.textContent = fasting.status === 'estimated'
+    ? `Estimated overnight fast: ${fasting.duration_label} · ${fasting.start.slice(0,16).replace('T',' ')} → ${fasting.end.slice(0,16).replace('T',' ')} (${fasting.timezone || data.timezone || 'UTC'}). Based on meal and cheat-meal logs.`
+    : `Estimated overnight fast: ${fasting.note}`;
+  box.title = 'Late or missing meal logs can overstate fasting. Use actual meal times in Manage & History.';
+}
+function updateOverview(data) {
+  const CALS_TARGET = Number(data.targets?.calories) || 2000;
+  const PROTEIN_MIN = Number(data.targets?.protein_min_g) || 120;
+  const fatMax = Number(data.targets?.fat_max_g) || FAT_MAX;
+  const t = (data.summary && data.summary.meal_totals) || {};
+  el('todayDate').textContent = (data.today || '—') + (data.targets?.trial ? ` · Nutrition trial through ${data.targets.trial_end}` : '');
+
+  const cals = t.calories || 0;
+  el('calsIn').textContent = Math.round(cals);
+  el('calsTarget').textContent = CALS_TARGET;
+  const pct = cals > 0 ? Math.min((cals / CALS_TARGET) * 100, 100) : 0;
+  const over = cals > CALS_TARGET;
+  el('calsPct').textContent = Math.round((cals / CALS_TARGET) * 100) + '%';
+  el('calsBar').style.width = pct + '%';
+  const ratio = cals / CALS_TARGET;
+  let barCls = 'progress-bar', cardStatus = '', chipCls = '', chipTxt = '';
+  if (cals <= 0) {
+    cardStatus = ''; chipTxt = '';
+  } else if (ratio > 1.10) {
+    barCls += ' over'; cardStatus = 'status-bad';  chipCls = 'bad';  chipTxt = 'Over target';
+  } else if (ratio >= 0.85) {
+    cardStatus = 'status-good'; chipCls = 'good'; chipTxt = 'On target';
+  } else {
+    barCls += ' warn'; cardStatus = 'status-warn'; chipCls = 'warn'; chipTxt = 'Under target';
+  }
+  el('calsBar').className = barCls;
+  const card = el('overviewCard');
+  if (card) card.className = 'card hero' + (cardStatus ? ' ' + cardStatus : '');
+  const chip = el('calsStatus');
+  if (chip) {
+    if (chipTxt) { chip.style.display = ''; chip.className = 'status-chip ' + chipCls; chip.textContent = chipTxt; }
+    else { chip.style.display = 'none'; }
+  }
+
+  const protein = t.protein_g || 0;
+  const fat     = t.fat_g    || 0;
+  const carbs   = t.carbs_g  || 0;
+
+  const pEl = el('proteinVal');
+  pEl.textContent = Math.round(protein) + 'g / ' + PROTEIN_MIN + 'g';
+  pEl.className = 'macro-value' + (protein >= PROTEIN_MIN ? ' ok' : '');
+
+  const fEl = el('fatVal');
+  fEl.textContent = Math.round(fat) + 'g / ' + fatMax + 'g';
+  fEl.className = 'macro-value ' + (fat > fatMax ? 'warn' : 'ok');
+
+  el('carbsVal').textContent = Math.round(carbs) + 'g';
+  el('caloriesRemaining').textContent = cals > CALS_TARGET ? `${Math.round(cals - CALS_TARGET)} kcal over target` : `${Math.round(CALS_TARGET - cals)} kcal remaining`;
+  el('proteinRemaining').textContent = protein >= PROTEIN_MIN ? 'Protein target reached' : `${Math.round(PROTEIN_MIN - protein)}g to protein target`;
+  el('fatRemaining').textContent = fat > fatMax ? `${Math.round(fat - fatMax)}g over fat limit` : `${Math.round(fatMax - fat)}g below fat limit`;
+  el('proteinBar').style.width = Math.min(100, protein / PROTEIN_MIN * 100) + '%';
+  el('fatBar').style.width = Math.min(100, fat / fatMax * 100) + '%';
+  el('fatBar').className = 'progress-bar' + (fat > fatMax ? ' over' : '');
+  if (!(data.summary?.meals || []).length && cals === 0) {
+    chip.style.display = ''; chip.className = 'status-chip'; chip.textContent = 'No meals logged';
+  }
+
+}
+
+// ── Garmin ────────────────────────────────────────────────────────────────────
+function updateGarmin(data) {
+  const g = (data.summary && data.summary.garmin) || {};
+  const sync = data.garmin_sync || {};
+  const garminEnabled = data.tracker?.garmin_sync_enabled === true;
+  if (el('garminSyncBtn')) el('garminSyncBtn').hidden = !garminEnabled;
+  el('gSteps').textContent        = fmtInt(g.steps);
+  el('gActiveCal').textContent    = fmtInt(g.active_calories);
+  el('gSleepScore').textContent   = g.sleep_score  != null ? g.sleep_score       : '—';
+  el('gSleepHours').textContent   = g.sleep_hours  != null ? fmt(g.sleep_hours,1)+'h' : '—';
+  el('gHrv').textContent          = g.hrv          != null ? g.hrv+' ms'         : '—';
+  el('gRestingHr').textContent    = g.resting_hr   != null ? g.resting_hr+' bpm' : '—';
+  el('gBodyBattery').textContent  = g.body_battery_end != null ? g.body_battery_end : '—';
+  el('gStress').textContent       = g.stress_avg   != null ? g.stress_avg        : '—';
+  const syncEl = el('garminSyncStatus');
+  if (syncEl) {
+    const last = sync.last_success_at ? new Date(sync.last_success_at).toLocaleString('en-GB', {
+      timeZone: data.timezone || 'UTC', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
+    }) + ' ' + (data.timezone || 'UTC') : null;
+    if (!garminEnabled) {
+      syncEl.textContent = g.source ? `Source: ${g.source} · imported daily snapshot` : 'Optional tracker data · enter values in Manage / History or connect an import adapter';
+      syncEl.style.color = 'var(--muted)';
+    } else if (sync.state === 'degraded') {
+      syncEl.textContent = `Garmin sync delayed — ${sync.failure_count || 1} failed attempt(s)${last ? ` · last good ${last}` : ''}`;
+      syncEl.style.color = '#FFC766';
+    } else if (sync.state === 'ok') {
+      syncEl.textContent = `Last Garmin sync: ${last || 'just now'}`;
+      syncEl.style.color = 'var(--muted)';
+    } else {
+      syncEl.textContent = 'Garmin sync status will appear after the next successful sync.';
+      syncEl.style.color = 'var(--muted)';
+    }
+  }
+
+  const workouts = data.activities || [];
+  const today = data.today;
+
+  // Map workout split tags by date: { '2026-07-22': ['Push','Cardio'] }
+  const splitsByDate = {};
+  (data.workout_tags || []).forEach(t => {
+    (splitsByDate[t.date] = splitsByDate[t.date] || []).push(t.split);
+  });
+  const splitBadges = list => (list && list.length)
+    ? `<div class="split-row">${list.map(s => `<span class="split-badge">${esc(s)}</span>`).join('')}</div>`
+    : '';
+
+  // ── Today's workout hero ──
+  const tw = el('todayWorkout');
+  const todayActs = data.summary?.activities || workouts.filter(a => a.date === today);
+  const todaySplits = data.summary?.workout_tags?.map(t => t.split) || splitsByDate[today] || [];
+  if (todayActs.length === 0) {
+    tw.innerHTML = todaySplits.length
+      ? splitBadges(todaySplits) + '<span class="empty-state">Workout tagged — no imported activity stats yet.</span>'
+      : '<span class="empty-state">No workout logged today</span>';
+  } else {
+    const totMin = todayActs.reduce((s,a)=>s+(a.duration_min||0),0);
+    const totCal = todayActs.reduce((s,a)=>s+(a.calories||0),0);
+    const hrs    = todayActs.filter(a=>a.avg_hr).map(a=>a.avg_hr);
+    const avgHr  = hrs.length ? Math.round(hrs.reduce((s,v)=>s+v,0)/hrs.length) : null;
+    const maxHr  = Math.max(0, ...todayActs.map(a=>a.max_hr||0)) || null;
+    tw.innerHTML = `
+      ${splitBadges(todaySplits)}
+      <div class="tw-hero">
+        <div class="tw-stat"><div class="v">${todayActs.length}</div><div class="l">Sessions</div></div>
+        <div class="tw-stat"><div class="v">${Math.round(totMin)}<span style="font-size:0.8rem">m</span></div><div class="l">Duration</div></div>
+        <div class="tw-stat"><div class="v">${Math.round(totCal)}</div><div class="l">kcal</div></div>
+        <div class="tw-stat"><div class="v">${avgHr||'—'}</div><div class="l">Avg HR</div></div>
+        <div class="tw-stat"><div class="v">${maxHr||'—'}</div><div class="l">Max HR</div></div>
+      </div>
+      <div class="tw-sessions">${todayActs.map(a =>
+        `<span>${esc(a.name)} · ${Math.round(a.duration_min)}m · ${Math.round(a.calories)}kcal${a.avg_hr?' · '+esc(a.avg_hr)+'bpm':''}</span>`
+      ).join('')}</div>`;
+  }
+
+  // ── Daily summary slider ──
+  const strip = el('dayStrip');
+  const days = data.day_summaries || [];
+  if (days.length === 0) {
+    strip.innerHTML = '<span class="empty-state">No data</span>';
+  } else {
+    strip.innerHTML = days.map(d => {
+      const dt = new Date(d.date + 'T00:00:00');
+      const lbl = d.date === today ? 'Today'
+                : dt.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'});
+      return `
+      <div class="day-chip ${d.date===today?'today':''}">
+        <div class="dc-date">${esc(lbl)}${d.vacation ? " · Vacation" : ""}</div>
+        <div class="dc-row" title="Estimated from meal times"><span>Fast (est.)</span><b>${esc(fastingText(d.fasting))}</b></div>
+        <div class="dc-row"><span>Workouts</span><b>${esc(d.workouts)}</b></div>
+        <div class="dc-row"><span>Active min</span><b>${esc(d.workout_min)}</b></div>
+        <div class="dc-row"><span>Steps</span><b>${esc(d.steps!=null?d.steps.toLocaleString():'—')}</b></div>
+        <div class="dc-row"><span>Burn kcal</span><b>${esc(d.active_cal!=null?d.active_cal:'—')}</b></div>
+        <div class="dc-row"><span>Eaten kcal</span><b>${esc(d.meal_kcal||'—')}</b></div>
+      </div>`;
+    }).join('');
+  }
+
+  // ── Recent workouts list ──
+  const cont = el('workoutsContainer');
+  if (workouts.length === 0) {
+    cont.innerHTML = '<span class="empty-state">No workouts logged</span>';
+  } else {
+    cont.innerHTML = workouts.slice(0, 3).map(a => `
+      <div class="meal-item">
+        <div class="meal-header">
+          <span class="meal-name">${esc(a.name)} (${esc(a.type)})</span>
+          <span class="meal-time">${esc(a.date)} | ${Math.round(a.duration_min)}m</span>
+        </div>
+        ${splitBadges(splitsByDate[a.date])}
+        <div class="meal-macros">
+          🔥 ${Math.round(a.calories)} kcal | Avg HR: ${esc(a.avg_hr || '—')} | Max HR: ${esc(a.max_hr || '—')}
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+// ── InBody ────────────────────────────────────────────────────────────────────
+function updateInbody(data) {
+  const ib = data.latest_inbody || {};
+  const tg = data.targets        || {};
+  el('ibWeight').textContent   = ib.weight_kg   != null ? fmt(ib.weight_kg)+' kg'  : '—';
+  el('ibWeightTarget').textContent = tg.weight_kg || '—';
+  el('ibSmm').textContent      = ib.smm_kg      != null ? fmt(ib.smm_kg)+' kg'     : '—';
+  el('ibSmmTarget').textContent = tg.smm_kg     || '—';
+  el('ibFatPct').textContent   = ib.fat_pct     != null ? fmt(ib.fat_pct)+'%'      : '—';
+  el('ibVisceral').textContent = ib.visceral_fat_level != null ? ib.visceral_fat_level : '—';
+  el('ibBmi').textContent      = ib.bmi         != null ? fmt(ib.bmi)              : '—';
+  el('ibScore').textContent    = ib.inbody_score != null ? ib.inbody_score         : '—';
+  el('ibDate').textContent     = ib.date ? 'Measured: ' + ib.date : '';
+}
+
+// ── Trend chart ───────────────────────────────────────────────────────────────
+let trendHistory = [];
+let trendRange = '6';       // '3' | '6' | 'all'
+let trendMetric = 'all';    // 'all' | 'weight' | 'smm' | 'fat'
+
+function trendGradient(ctx, area, hex) {
+  const g = ctx.createLinearGradient(0, area.top, 0, area.bottom);
+  g.addColorStop(0, hex + '44');
+  g.addColorStop(1, hex + '00');
+  return g;
+}
+
+function renderTrendSummary(rows) {
+  const box = el('trendSummary');
+  if (!box) return;
+  if (!rows.length) { box.innerHTML = ''; return; }
+  const last = rows[rows.length - 1];
+  const prev = rows.length > 1 ? rows[rows.length - 2] : null;
+  const cell = (label, val, unit, key, goodDir) => {
+    if (val == null) return `<div class="trend-stat"><div class="tv">—</div><div class="tl">${esc(label)}</div></div>`;
+    let d = '', cls = 'flat';
+    if (prev && prev[key] != null) {
+      const diff = Math.round((val - prev[key]) * 10) / 10;
+      if (diff !== 0) {
+        const rising = diff > 0;
+        // goodDir: 'down' means lower is better (weight, fat); 'up' means higher is better (smm)
+        const good = goodDir === 'down' ? !rising : rising;
+        cls = good ? 'down' : 'up';
+        d = `${rising ? '▲' : '▼'} ${Math.abs(diff)}${esc(unit)}`;
+      } else { d = '– 0'; }
+    }
+    return `<div class="trend-stat"><div class="tv">${esc(val)}<span style="font-size:0.7rem;color:#6B8A9B"> ${esc(unit)}</span></div><div class="tl">${esc(label)}</div><div class="td ${cls}">${d}</div></div>`;
+  };
+  box.innerHTML =
+    cell('Weight', last.weight_kg, 'kg', 'weight_kg', 'down') +
+    cell('Muscle SMM', last.smm_kg, 'kg', 'smm_kg', 'up') +
+    cell('Body Fat', last.fat_pct, '%', 'fat_pct', 'down');
+}
+
+function updateTrendChart(data) {
+  if (data && data.inbody_history) trendHistory = data.inbody_history;
+  renderTrend();
+}
+
+function renderTrend() {
+  const all = trendHistory || [];
+  const n = trendRange === 'all' ? all.length : Math.min(parseInt(trendRange, 10), all.length);
+  const history = all.slice(-n);
+  renderTrendSummary(history);
+
+  const labels   = history.map(r => {
+    const dt = new Date(r.date + 'T00:00:00');
+    return isNaN(dt) ? r.date : dt.toLocaleDateString(undefined, { month: 'short', year: '2-digit' });
+  });
+  const weights  = history.map(r => r.weight_kg);
+  const smms     = history.map(r => r.smm_kg);
+  const fatPcts  = history.map(r => r.fat_pct);
+  const show = { weight: trendMetric === 'all' || trendMetric === 'weight',
+                 smm:    trendMetric === 'all' || trendMetric === 'smm',
+                 fat:    trendMetric === 'all' || trendMetric === 'fat' };
+
+  const chartMuted = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim();
+  const chartDefaults = {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    animation: { duration: 650, easing: 'easeOutQuart' },
+    plugins: {
+      legend: {
+        labels: { color: chartMuted, font: { size: 13 }, boxWidth: 12 }
+      },
+      tooltip: {
+        backgroundColor: '#0F2233', borderColor: '#2A4B63', borderWidth: 1,
+        titleColor: '#E6F1F7', bodyColor: '#C5D5E0', padding: 10, cornerRadius: 8,
+        displayColors: true, usePointStyle: true,
+      }
+    },
+    scales: {
+      x: {
+        ticks: { color: chartMuted, font: { size: 12 }, maxTicksLimit: 6, maxRotation: 0 },
+        grid: { color: '#1A2E42' }
+      },
+      y: {
+        type: 'linear', position: 'left',
+        ticks: { color: chartMuted, font: { size: 12 } },
+        grid: { color: '#1A2E42' }
+      },
+      y1: {
+        type: 'linear', position: 'right',
+        ticks: { color: chartMuted, font: { size: 12 }, callback: v => v + '%' },
+        grid: { drawOnChartArea: false },
+        display: show.fat,
+      }
+    }
+  };
+
+  const ctx = el('trendChart').getContext('2d');
+  const mk = (label, data, hex, axis, visible) => ({
+    label, data, borderColor: hex, yAxisID: axis, hidden: !visible,
+    tension: 0.35, pointRadius: 3, pointHoverRadius: 6, borderWidth: 2.5,
+    pointBackgroundColor: hex, pointHoverBackgroundColor: '#fff',
+    fill: true,
+    backgroundColor: (c) => {
+      const { ctx: cctx, chartArea } = c.chart;
+      if (!chartArea) return hex + '10';
+      return trendGradient(cctx, chartArea, hex);
+    },
+  });
+  const datasets = [
+    mk('Weight (kg)', weights, '#00D4C8', 'y', show.weight),
+    mk('SMM (kg)',    smms,    '#FFB347', 'y', show.smm),
+    mk('Body Fat %',  fatPcts, '#FF6B6B', 'y1', show.fat),
+  ];
+  if (!trendChart) {
+    trendChart = new Chart(ctx, { type: 'line', data: { labels, datasets }, options: chartDefaults });
+  } else {
+    trendChart.data.labels = labels;
+    trendChart.data.datasets = datasets;
+    trendChart.options = chartDefaults;
+    trendChart.update();
+  }
+}
+
+function wireTrendControls() {
+  document.querySelectorAll('[data-range]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      trendRange = btn.getAttribute('data-range');
+      document.querySelectorAll('[data-range]').forEach(b => b.classList.toggle('active', b === btn));
+      renderTrend();
+    });
+  });
+  document.querySelectorAll('[data-metric]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      trendMetric = btn.getAttribute('data-metric');
+      document.querySelectorAll('[data-metric]').forEach(b => b.classList.toggle('active', b === btn));
+      renderTrend();
+    });
+  });
+}
+
+// ── Supplements ───────────────────────────────────────────────────────────────
+function updateSupplements(data) {
+  const takenMap = {};
+  ((data.summary && data.summary.supplements) || []).forEach(s => {
+    takenMap[s.name] = !!s.taken;
+  });
+  const suppList = data.supplements_list || [];
+  const grid = el('suppGrid');
+  grid.innerHTML = '';
+
+  suppList.forEach(name => {
+    const taken = !!takenMap[name];
+    const btn = document.createElement('button');
+    btn.className = 'supp-btn' + (taken ? ' taken' : '');
+    btn.dataset.name  = name;
+    btn.dataset.taken = taken ? '1' : '0';
+    btn.innerHTML = `
+      <span class="supp-check">${taken ? '✓' : ''}</span>
+      <span>${esc(name)}</span>
+    `;
+    btn.addEventListener('click', async () => {
+      const newTaken = btn.dataset.taken !== '1';
+      btn.disabled = true;
+      try {
+        const resp = await fetch('/api/supplement', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, taken: newTaken }),
+        });
+        if (resp.ok) {
+          btn.dataset.taken = newTaken ? '1' : '0';
+          btn.className = 'supp-btn' + (newTaken ? ' taken' : '');
+          btn.querySelector('.supp-check').textContent = newTaken ? '✓' : '';
+        }
+      } catch (e) {
+        console.error('supplement toggle failed', e);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    grid.appendChild(btn);
+  });
+}
+
+// ── Meals ─────────────────────────────────────────────────────────────────────
+function updateMeals(data) {
+  const meals = (data.summary && data.summary.meals) || [];
+  const log = el('mealsLog');
+  if (meals.length === 0) {
+    log.innerHTML = '<span class="empty-state">No meals logged today</span>';
+    return;
+  }
+  log.innerHTML = meals.map(m => `
+    <div class="meal-item">
+      <div class="meal-header">
+        <span class="meal-name">${esc(m.description || 'Meal')} <small style="color:#6B8A9B">${esc(mealConfidence(m))}</small></span>
+        <span class="meal-time">${esc(m.time || '')}</span>
+      </div>
+      <div class="meal-macros">
+        ${Math.round(m.calories || 0)} kcal &nbsp;·&nbsp;
+        P&nbsp;${Math.round(m.protein_g || 0)}g &nbsp;·&nbsp;
+        F&nbsp;${Math.round(m.fat_g    || 0)}g &nbsp;·&nbsp;
+        C&nbsp;${Math.round(m.carbs_g  || 0)}g
+      </div>
+    </div>
+  `).join('');
+}
+
+function mealConfidence(m) {
+  const c = String(m.confidence || '').toLowerCase();
+  if (['high','medium','saved','labelled'].includes(c)) return c === 'labelled' ? 'label-verified' : c;
+  if (String(m.raw_input||'').startsWith('[saved]')) return 'saved';
+  if (String(m.raw_input||'').startsWith('[product]')) return 'label-verified';
+  return 'estimate not recorded';
+}
+
+// ── Intake, recovery & logging ───────────────────────────────────────────────────────────────
+function updateHud(data) {
+  const totals = (data.summary && data.summary.meal_totals) || {};
+  const targets = data.targets || {};
+  const weekly = data.weekly || {};
+  const garmin = (data.summary && data.summary.garmin) || {};
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const calories = Number(totals.calories) || 0;
+  const protein = Number(totals.protein_g) || 0;
+  const calorieTarget = Number(targets.calories) || CALS_TARGET;
+  const proteinTarget = Number(targets.protein_min_g) || PROTEIN_MIN;
+  const fuel = Math.round((Math.min(calories / calorieTarget, 1) + Math.min(protein / proteinTarget, 1)) * 50);
+
+  el('hudFuelBar').style.width = clamp(fuel, 0, 100) + '%';
+  el('hudFuelValue').textContent = `${Math.round(calories)} / ${Math.round(calorieTarget)} kcal · ${Math.round(protein)} / ${Math.round(proteinTarget)} g protein`;
+
+  const battery = garmin.body_battery_end;
+  const sleepHours = garmin.sleep_hours;
+  if (battery != null && Number.isFinite(Number(battery))) {
+    el('hudEnergyBar').style.width = clamp(Number(battery), 0, 100) + '%';
+    el('hudEnergyValue').textContent = `Body Battery ${Math.round(Number(battery))}${sleepHours != null ? ` · sleep ${fmt(sleepHours, 1)}h` : ''}`;
+  } else if (sleepHours != null) {
+    el('hudEnergyBar').style.width = '0%';
+    el('hudEnergyValue').textContent = `Sleep ${fmt(sleepHours, 1)}h · Garmin Body Battery unavailable`;
+  } else {
+    el('hudEnergyBar').style.width = '0%';
+    el('hudEnergyValue').textContent = 'No tracker recovery data yet';
+  }
+
+  const loggedDays = Number(weekly.logged_days) || 0;
+  el('hudMomentumBar').style.width = clamp(Math.round((loggedDays / (weekly.eligible_days || 1)) * 100), 0, 100) + '%';
+  el('hudMomentumValue').textContent = `${loggedDays} / ${weekly.eligible_days ?? 7} eligible days with meals logged`;
+  const fasting = data.summary?.fasting || data.snapshot?.fasting;
+  const hasFast = fasting?.status === 'estimated' && Number.isFinite(fasting.duration_minutes);
+  el('hudFastingBar').style.width = hasFast ? clamp(fasting.duration_minutes / 1440 * 100, 0, 100) + '%' : '0%';
+  el('hudFastingValue').textContent = hasFast ? fasting.duration_label : fasting?.note || 'Unavailable';
+  el('hudFastingValue').title = hasFast ? `${fasting.start} → ${fasting.end}. Meal and cheat-meal logs; longer is not necessarily better.` : '';
+  el('hudTraining').textContent = `Training ${Number(weekly.workouts) || 0}`;
+  el('hudFoodOff').textContent = `Food Off ${Number(weekly.food_off_days) || 0}`;
+  el('hudCheatMeals').textContent = `Cheat Meals ${Number(weekly.cheat_meals) || 0}`;
+}
+
+function updateWeeklyControl(data) {
+  const w = data.weekly || {};
+  const box = el('weeklyControl');
+  if (!box) return;
+  const statusColor = w.status === 'On track' ? '#2dd4bf' : (w.status === 'Needs attention' ? '#FFC766' : '#6B8A9B');
+  const splits = (w.splits || []).map(s => `${esc(s.split)} ${s.n}`).join(' · ') || 'No split tags';
+  const body = w.inbody && w.inbody[0] ? (w.inbody_comparable ? `InBody comparison is valid only in the usual 4–6-week cadence.` : `InBody: do not judge a single or closely spaced scan.`) : 'No InBody comparison available.';
+  box.innerHTML = `<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:baseline"><strong style="color:${statusColor};font-size:1.05rem">${esc(w.status || '—')}</strong><span style="color:#AFC2CF">${esc(w.period_start || '')} – ${esc(w.period_end || '')}</span></div>
+    <div class="meal-macros" style="margin-top:10px">Vacation ${w.vacation_days || 0} excluded days · Logged ${w.logged_days||0}/${w.eligible_days ?? 7} days · calories in range ${w.cal_on_target_days||0}/${w.eligible_days ?? 7} · protein target ${w.protein_days||0}/${w.eligible_days ?? 7} · Food Off ${w.food_off_days||0}/${w.eligible_days ?? 7} · Cheat meals ${w.cheat_meals||0} · ${w.workouts||0} workout(s), ${w.workout_minutes||0} min</div>
+    <div class="meal-macros" style="margin-top:5px">Steps ${Number(w.avg_steps||0).toLocaleString()}/day · sleep ${w.avg_sleep||'—'}h · ${splits}</div>
+    <div style="margin-top:10px;color:var(--text)"><b>One action:</b> ${esc(w.action || '—')}</div>
+    <div class="empty-state" style="margin-top:7px">${esc(body)} ${esc(w.inbody_cadence || '')} Tracker active calories are context only—not food credit.</div>`;
+}
+
+// ── Labs ──────────────────────────────────────────────────────────────────────
+function spark(vals) {
+  if (!vals || vals.length < 2) return '<span class="spark"></span>';
+  const w=60,h=20,min=Math.min(...vals),max=Math.max(...vals),rng=(max-min)||1;
+  const pts=vals.map((v,i)=>`${((i/(vals.length-1))*w).toFixed(1)},${(h-((v-min)/rng)*h).toFixed(1)}`).join(' ');
+  const up = vals[vals.length-1] >= vals[0];
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${up?'#FF8A8A':'#00D4C8'}" stroke-width="1.5"/></svg>`;
+}
+
+function updateSnapshot(data) {
+  const s = data.snapshot || {};
+  const grid = el('snapGrid');
+  if (!grid) return;
+  const cell = (val,label,delta,deltaCls,valCls) =>
+    `<div class="snap-cell"><div class="sv ${valCls||''}">${esc(val)}</div><div class="sl">${esc(label)}</div>${delta?`<div class="sd ${deltaCls||'flat'}">${esc(delta)}</div>`:''}</div>`;
+  const arrow = d => d==null?'':(d>0?`▲ ${d}`:(d<0?`▼ ${Math.abs(d)}`:'– 0'));
+  const calPct = s.cal_target ? Math.round((s.calories/s.cal_target)*100) : 0;
+  let c = '';
+  c += cell(s.weight_kg!=null?s.weight_kg+' kg':'—','Weight', arrow(s.weight_delta), s.weight_delta>0?'up':(s.weight_delta<0?'down':'flat'));
+  c += cell(s.smm_kg!=null?s.smm_kg+' kg':'—','Muscle SMM', arrow(s.smm_delta), s.smm_delta>0?'down':(s.smm_delta<0?'up':'flat'));
+  c += cell(s.calories!=null?s.calories:'—','Calories', s.cal_target?`/ ${s.cal_target} · ${calPct}%`:'');
+  c += cell((s.protein_g!=null?s.protein_g:'—')+'g','Protein', s.protein_target?`≥${s.protein_target}g`:'', (s.protein_g>=s.protein_target)?'down':'up');
+  const fasting = data.summary?.fasting || s.fasting;
+  c += cell(fasting?.status === 'estimated' ? fasting.duration_label : '—', 'Overnight fast (est.)', data.vacation ? 'Vacation' : fasting?.status === 'estimated' ? 'Meal + cheat-meal logs' : esc(fasting?.note || 'Unavailable'));
+  c += cell(s.steps!=null?s.steps.toLocaleString():'—','Steps');
+  c += cell(s.sleep_hours!=null?s.sleep_hours+'h':'—','Sleep');
+  c += cell(s.resting_hr!=null?s.resting_hr:'—','Resting HR');
+  c += cell(s.abnormal_labs||0,'Abnormal Labs','','', (s.abnormal_labs>0)?'bad':'good');
+  grid.innerHTML = c;
+  const al = el('snapAlert');
+  if (al) {
+    if (s.abnormal_labs > 0) {
+      al.style.display='block';
+      al.innerHTML = `⚠️ ${s.abnormal_labs} abnormal lab result(s): ${esc((s.abnormal_names||[]).join(', '))}`;
+    } else { al.style.display='none'; }
+  }
+}
+
+function updateLabs(data) {
+  const labs = (data.labs) || [];
+  const histD = data.lab_history_dated || {};
+  const container = el('labsContainer');
+  if (!labs.length) {
+    container.innerHTML = '<span class="empty-state">No lab results yet — add values in Manage / History. Medical-document AI is disabled by default.</span>';
+    return;
+  }
+  // Group tests by category
+  const cats = Object.create(null);
+  labs.forEach(l => { const k = l.category || 'General'; (cats[k] = cats[k] || []).push(l); });
+
+  // Status cell styling — text colour per status
+  const cellColor = (st) => {
+    if (st === 'high')     return 'color:var(--bad);font-weight:600';
+    if (st === 'low')      return 'color:var(--bad);font-weight:600';
+    if (st === 'critical') return 'color:var(--bad);font-weight:700';
+    return 'color:var(--text)';
+  };
+  const flag = (st) => {
+    if (st === 'high') return ' <span style="font-size:0.7rem;color:#FF8A8A">H</span>';
+    if (st === 'low')  return ' <span style="font-size:0.7rem;color:#FFC766">L</span>';
+    if (st === 'critical') return ' <span style="font-size:0.7rem;color:#FF6464">!</span>';
+    return '';
+  };
+
+  const COL_DATES_MAX = 5;  // most-recent N dates as columns; older readings collapse
+  const globalDateSet = new Set();
+  labs.forEach(l => {
+    (histD[l.test_name] || []).forEach(r => { if (r.date) globalDateSet.add(r.date); });
+    if (l.date) globalDateSet.add(l.date);
+  });
+  const dates = Array.from(globalDateSet).sort().reverse().slice(0, COL_DATES_MAX);
+  const testColWidth = 220;
+  const dateColWidth = 96;
+  const unitColWidth = 82;
+  const refColWidth = 130;
+  const tableMinWidth = testColWidth + (dates.length * dateColWidth) + unitColWidth + refColWidth;
+  const colgroup = `<colgroup>
+    <col style="width:${testColWidth}px">
+    ${dates.map(() => `<col style="width:${dateColWidth}px">`).join('')}
+    <col style="width:${unitColWidth}px">
+    <col style="width:${refColWidth}px">
+  </colgroup>`;
+  let html = `<div style="overflow-x:auto;-webkit-overflow-scrolling:touch">`;
+
+  Object.keys(cats).sort().forEach(cat => {
+    const tests = cats[cat];
+
+    html += `<div class="lab-panel" style="min-width:${tableMinWidth}px">
+      <div class="lab-panel-title">${esc(cat)}</div>
+      <table class="lab-table" style="width:100%;min-width:${tableMinWidth}px;table-layout:fixed;border-collapse:collapse;font-size:0.82rem">
+        ${colgroup}
+        <thead>
+          <tr style="border-bottom:1px solid rgba(107,138,155,0.25)">
+            <th style="text-align:left;padding:8px 12px 8px 0;color:#6B8A9B;font-weight:500;font-size:0.7rem;letter-spacing:0.08em">TEST</th>
+            ${dates.map((d, i) => {
+              const isLatest = i === 0;
+              return `<th style="text-align:right;padding:8px 10px;color:${isLatest ? '#00D4C8' : '#6B8A9B'};font-weight:500;font-size:0.7rem;letter-spacing:0.04em;white-space:nowrap">${esc(d)}</th>`;
+            }).join('')}
+            <th style="text-align:left;padding:8px 0 8px 10px;color:#6B8A9B;font-weight:500;font-size:0.7rem;letter-spacing:0.08em">UNIT</th>
+            <th style="text-align:left;padding:8px 0 8px 12px;color:#6B8A9B;font-weight:500;font-size:0.7rem;letter-spacing:0.08em">REF</th>
+          </tr>
+        </thead>
+        <tbody>`;
+
+    tests.forEach(l => {
+      // Index history rows by date for fast lookup
+      const byDate = Object.create(null);
+      (histD[l.test_name] || []).forEach(r => { byDate[r.date] = r; });
+      // Also include the current "latest" l in case it's not in histD (tests with only one reading)
+      if (l.date && !byDate[l.date]) {
+        byDate[l.date] = { date: l.date, value: l.value, value_text: l.value_text, unit: l.unit, status: l.status };
+      }
+
+      const ref = l.ref_text || (l.ref_low != null && l.ref_high != null ? `${l.ref_low}–${l.ref_high}` : '—');
+      const unit = l.unit || '';
+
+      html += `<tr style="border-bottom:1px solid rgba(107,138,155,0.08)">
+        <td style="padding:6px 12px 6px 0;color:#C7D6DF;white-space:nowrap">${esc(l.test_name)}</td>`;
+
+      dates.forEach(d => {
+        const r = byDate[d];
+        if (!r) {
+          html += `<td style="padding:6px 10px;text-align:right;color:#3F5663">—</td>`;
+        } else {
+          const v = r.value != null ? r.value : (r.value_text || '—');
+          html += `<td style="padding:6px 10px;text-align:right;white-space:nowrap;${cellColor(r.status)}">${esc(v)}${flag(r.status)}</td>`;
+        }
+      });
+
+      html += `<td style="padding:6px 0 6px 10px;color:var(--muted);font-size:0.74rem;white-space:nowrap">${esc(unit)}</td>
+        <td style="padding:6px 0 6px 12px;color:var(--muted);font-size:0.74rem;white-space:nowrap">${esc(ref)}</td>
+      </tr>`;
+    });
+
+    html += `</tbody></table></div>`;
+  });
+
+  html += `</div>`;
+
+  container.innerHTML = html;
+  const dateEl = el('labsDate');
+  if (dateEl) {
+    const maxDate = labs.reduce((m, l) => (l.date && l.date > m) ? l.date : m, '');
+    dateEl.textContent = 'Latest: ' + (maxDate || '');
+  }
+}
+
+// ── Reports ───────────────────────────────────────────────────────────────────
+function updateReports(data) {
+  const reports = (data.reports) || [];
+  const container = el('reportsContainer');
+  if (!reports.length) {
+    container.innerHTML = '<span class="empty-state">No reports yet — add a summary in Manage / History. Medical-document AI is disabled by default.</span>';
+    return;
+  }
+  container.innerHTML = reports.map(r => {
+    const t = (r.report_type || 'other').toLowerCase();
+    const badge = t.includes('lab') ? 'lab' : (t.includes('rad') ? 'radiology' : '');
+    const txt = esc(r.raw_text || '');
+    return `<div class="rep-card" onclick="this.querySelector('.rep-summary').classList.toggle('clamp')">
+      <div class="rep-top">
+        <span class="rep-badge ${badge}">${esc(r.report_type || 'report')}</span>
+        <span class="rep-date">${esc(r.date || '')}</span>
+      </div>
+      <div class="rep-title">${esc(r.title || 'Report')}</div>
+      <div class="rep-summary clamp">${txt || '—'}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── Master update ─────────────────────────────────────────────────────────────
+function updateAll(data) {
+  updateFasting(data);
+  updateSnapshot(data);
+  updateHud(data);
+  updateWeeklyControl(data);
+  updateOverview(data);
+  updateGarmin(data);
+  updateInbody(data);
+  updateTrendChart(data);
+  updateSupplements(data);
+  updateMeals(data);
+  updateLabs(data);
+  updateReports(data);
+  el('vacationNote').hidden = !data.vacation;
+  el('vacationNote').textContent = data.vacation
+    ? '🏖 Vacation — excluded from weekly calculations and workout totals.' : '';
+  el('lastUpdated').textContent = data.timestamp || new Date().toLocaleTimeString();
+}
+
+// ── Polling (WebSocket not available on CF Workers) ───────────────────────────
+async function loadData() {
+  const dot    = el('wsDot');
+  const status = el('wsStatus');
+  try {
+    const resp = await fetch('/api/data');
+    if (!resp.ok) throw new Error(resp.status);
+    const data = await resp.json();
+    updateAll(data);
+    el('loadNotice').hidden = true;
+    dot.className      = 'ws-dot connected';
+    status.textContent = 'live';
+  } catch (e) {
+    dot.className      = 'ws-dot';
+    status.textContent = 'retrying…';
+    el('loadNotice').hidden = false;
+    el('loadNotice').textContent = e.message === '401' ? 'Your session has expired. Reload this page to sign in.' : 'Unable to refresh. Any displayed values are from the last successful update; retrying in 30 seconds.';
+    console.error('Poll error', e);
+  }
+}
+
+async function syncGarminNow() {
+  const btn = el('garminSyncBtn');
+  const old = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Syncing…';
+  try {
+    const resp = await fetch('/api/garmin-sync', { method: 'POST' });
+    if (!resp.ok) throw new Error(resp.status);
+    await loadData();
+    btn.textContent = 'Synced';
+    setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 1800);
+  } catch (e) {
+    btn.textContent = 'Failed';
+    setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 2500);
+    console.error('Garmin sync failed', e);
+  }
+}
+
+function setupViews() {
+  document.querySelectorAll('[data-view]').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('[data-view]').forEach(other => other.removeAttribute('aria-current'));
+      button.setAttribute('aria-current', 'page');
+      document.querySelectorAll('.view-panel').forEach(panel => { panel.hidden = panel.id !== 'view-' + button.dataset.view; });
+      if (button.dataset.view === 'progress') requestAnimationFrame(() => { if (trendChart) trendChart.resize(); });
+    });
+  });
+  const root = document.documentElement;
+  let theme = 'dark';
+  try { theme = localStorage.getItem('health-theme') || 'dark'; } catch (_) {}
+  const applyTheme = () => {
+    root.dataset.theme = theme;
+    el('themeToggle').textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
+    el('themeToggle').setAttribute('aria-pressed', String(theme === 'light'));
+    if (trendChart) renderTrend();
+  };
+  applyTheme();
+  el('themeToggle').addEventListener('click', () => {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('health-theme', theme); } catch (_) {}
+    applyTheme();
+  });
+}
+setupViews();
+wireTrendControls();
+loadData();
+setInterval(loadData, 30000);
+</script>
+
+</body>
+</html>
