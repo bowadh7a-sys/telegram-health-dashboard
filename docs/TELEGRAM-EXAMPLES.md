@@ -39,8 +39,8 @@ Daily records remain visible. Vacation days are excluded from weekly totals.
 **Bot**
 
 > What is the vacation period? Reply with both dates, for example:
-> `2026-09-03 to 2026-09-06`
-> or `3-6 September 2026`.
+> `2024-04-03 to 2024-04-06`
+> or `3-6 April 2024`.
 >
 > Both dates are included. Without a year, I use 2026. Reply within 15 minutes. /cancel to stop.
 

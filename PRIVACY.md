@@ -1,5 +1,11 @@
 # Data flow and privacy
 
+## Version 2 data handling
+
+Workout screenshots and captions go to Telegram and Gemini for extraction before confirmation. Crop out identifying details. Cancel prevents a workout entry but cannot retract the upload. D1 stores the proposed fields and preview, including a screenshot hash. Buttons expire after 15 minutes. Scheduled cleanup removes previews more than a day after expiry and provider status events older than 30 days. Without scheduled cleanup they can remain. Status events contain provider, model, outcome, code and time. Message receipts retain chat and message IDs to prevent repeated meal writes. Preferences and approved plans persist after `/newchat`. Browser storage contains chart selections and theme.
+
+Optional action previews send the current text and configured supplement names to the model. Record context can include recent meals, scans, training, sleep, preferences and historical comparisons. Review provider terms before enabling either feature. Use fictional data for demos.
+
 This page describes the fully online edition. The local AI-managed approach keeps the bot service and database on your computer. If it uses a cloud AI provider, selected prompts and records leave the machine for that provider. With an on-device model, inference can stay local, but Telegram messages still pass through Telegram. The existing separate Mac prototype uses Claude Code with hosted inference; other model adapters are not implemented yet.
 
 This is a private, single-owner tracker, not an offline application or a clinical record system.
@@ -8,7 +14,7 @@ This is a private, single-owner tracker, not an offline application or a clinica
 |---|---|
 | Telegram messages and uploads | Telegram, then your Cloudflare Worker |
 | Meals, macros, supplements, workouts, scans and extracted lab/report values | Your Cloudflare D1 database |
-| Conversation | Your current message goes to Gemini. Stored records/history are withheld by default; enabling aiRecordContextEnabled sends selected records and recent turns too |
+| Conversation | Your current message goes to Gemini or the optional Workers AI chat model. Stored records/history are withheld by default; enabling aiRecordContextEnabled sends selected records and recent turns too |
 | Food/photo/report extraction | Gemini only; medical-document extraction is disabled by default |
 | Session/rate-limit/draft state | Your Cloudflare KV namespace |
 | Optional Garmin credentials | Stored as Worker secrets; used to authenticate to Garmin |
@@ -29,7 +35,7 @@ Use synthetic data in bug reports. Never upload patient information. There is no
 
 Default settings withhold stored records and past conversation from AI chat, and block uploads captioned /inbody, /report, /lab or /labs before download. They do not detect or redact sensitive information in ordinary chat, food descriptions, corrections, photos, captions or mislabeled uploads. Never send sensitive content through those paths on unpaid services. The current chat message is sent as written; food extraction receives the submitted text/image and corrections can include the meal being corrected.
 
-Manual health records stay in Cloudflare; /today and /week send summaries back through Telegram without AI. Optional personal-record chat or document extraction requires reviewing your provider/account terms first. Merely setting the flags does not establish compliance or suitability.
+By default /today and /week compute summaries without AI. With record context enabled, weekly coaching can send aggregate data to the model. Optional personal-record chat or document extraction requires reviewing your provider/account terms first. Merely setting the flags does not establish compliance or suitability.
 
 Tracker import tokens permit writing daily measurements, not reading the database. An adapter or phone bridge can see the data it sends. Keep its token secret, store it in that service's secret store, and revoke it by rotating TRACKER_IMPORT_TOKEN. The application does not supply or audit third-party bridges.
 

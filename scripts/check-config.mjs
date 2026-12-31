@@ -28,7 +28,7 @@ for (const [alias, name] of Object.entries(c.supplementAliases))
     alias.trim() && c.supplements.includes(name),
     "Alias must refer to a configured supplement",
   );
-for (const key of ["remindersEnabled", "weeklyReviewEnabled", "aiRecordContextEnabled", "medicalDocumentAIEnabled"])
+for (const key of ["actionPreviewsEnabled","workersAIEnabled","remindersEnabled", "weeklyReviewEnabled", "aiRecordContextEnabled", "medicalDocumentAIEnabled"])
   assert.equal(typeof c[key], "boolean");
 console.log("PASS: installation configuration is valid.");
 

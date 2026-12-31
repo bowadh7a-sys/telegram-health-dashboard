@@ -3,8 +3,8 @@
   "vacation": true,
   "targets": {
     "calories": 2100,
-    "protein_min_g": 175,
-    "fat_max_g": 75,
+    "protein_min_g": 140,
+    "fat_max_g": 70,
     "trial": true,
     "trial_end": "2027-02-05"
   },
@@ -104,7 +104,7 @@
     "calories": 1450,
     "protein_g": 112,
     "cal_target": 2100,
-    "protein_target": 175,
+    "protein_target": 140,
     "steps": 6800,
     "sleep_hours": 7.4,
     "resting_hr": 58

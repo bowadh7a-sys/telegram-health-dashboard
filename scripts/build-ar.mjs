@@ -3,8 +3,10 @@ import { parse } from 'acorn';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 const root = new URL('../', import.meta.url);
 const catalog = JSON.parse(await readFile(new URL('locales/ar.json', root), 'utf8'));
+const v2 = JSON.parse(await readFile(new URL('locales/v2.ar.json',root),'utf8'));
+let modern=false;
 function phrase(text, ui) {
-  const dictionary = ui ? {...catalog.shared, ...catalog.ui} : catalog.shared;
+  const dictionary = modern ? v2.ui : ui ? {...catalog.shared, ...catalog.ui} : catalog.shared;
   if (Object.hasOwn(dictionary,text)) return dictionary[text];
   const key = text.trim();
   return Object.hasOwn(dictionary,key) ? text.replace(key, () => dictionary[key]) : text;
@@ -23,6 +25,7 @@ function javascript(source, ui = false) {
   function visit(node,parent) {
     if (!node || typeof node !== 'object') return;
     if (node.type==='Literal' && typeof node.value==='string' && !(parent?.type==='Property' && parent.key===node && !parent.computed) && !parent?.type?.startsWith('Import')) {
+      if(modern && parent?.type==='ArrayExpression' && parent.elements[1]===node && ['sleep','kcal'].includes(node.value))return;
       const translated=prose(node.value,ui);
       if (translated!==node.value) edits.push([node.start,node.end,JSON.stringify(translated)]);
     }
@@ -51,8 +54,12 @@ code,pre{display:inline-block;text-align:left}pre{display:block;overflow:auto}
 .macro-value{direction:ltr;unicode-bidi:isolate}.card{min-width:0}canvas{max-width:100%}th,td{text-align:start}.meal-time{direction:ltr;unicode-bidi:isolate}
 </style>`;
 await mkdir(new URL('public/ar/',root),{recursive:true});
-for(const name of ['dashboard','manage','login']) {
+for(const name of ['dashboard','manage','login','health-2027']) {
+  modern=name==="health-2027";
   let html=await readFile(new URL(`public/${name}.html`,root),'utf8');
+  if(name==='health-2027'){
+    html=html.replace('en-GB','ar-u-ca-gregory-nu-latn').replace('</style>','</style>'+rtl+'<style>.right{text-align:left}.flat .i,.actions button .i{transform:scaleX(-1)}.kicker{letter-spacing:normal}.axis{direction:ltr}</style>');
+  }
   const blocks=[];
   html=html.replace(/<(script|style)\b([^>]*)>([\s\S]*?)<\/\1>/g,(_,tag,attrs,body)=>{
     blocks.push(`<${tag}${attrs}>${tag==='script' && body.trim()?javascript(body,true):body}</${tag}>`);
@@ -77,15 +84,17 @@ function patch(source, search, replacement) {
   if(!found) throw new Error('Arabic source adapter no longer matches: '+String(search));
   return source.replace(search,replacement);
 }
+modern=false;
+Object.assign(catalog.shared,v2.bot);
 let worker=javascript(await readFile(new URL('worker/index.js',root),'utf8'));
-worker=patch(worker,/https:\/\/asset\/(login|dashboard|manage)\.html/g,'https://asset/ar/$1.html');
+worker=patch(worker,/https:\/\/asset\/(login|dashboard|manage|health-2027)\.html/g,'https://asset/ar/$1.html');
 // These input adapters preserve canonical database keys, enum values and date formats.
 worker=patch(worker,'const input = String(text).trim().toLowerCase()', 'const input = arabicVacationText(text).trim().toLowerCase()');
 worker=patch(worker,'function resolveWorkoutSplit(token) {','function resolveWorkoutSplit(token) {\n  token = AR_WORKOUT_INPUT[String(token).trim()] || token;');
 worker=patch(worker,'const text  = (msg.text || msg.caption || "").trim();','const originalText = (msg.text || msg.caption || "").trim();\n  const text = arabicCommandInput(originalText);');
 worker=patch(worker,'const system = messages.filter', 'const system = "Reply in clear Arabic unless explicitly asked for another language. For JSON extraction keep schema keys, enum values, units and canonical test names unchanged; use Arabic for free descriptions and clarifications.\\n" + messages.filter');
 // Extraction calls go directly to geminiCall, so add the same language constraint there.
-worker=patch(worker,'async function geminiCall(apiKey, model, payload) {','async function geminiCall(apiKey, model, payload) {\n  const parts=payload.systemInstruction?.parts || [];\n  payload={...payload,systemInstruction:{parts:[...parts,{text:"Use clear Arabic for natural-language replies, food descriptions and clarifications unless another language is requested. Keep JSON keys, canonical test names, units and enum values unchanged."}]}};');
+worker=patch(worker,'async function geminiCall(apiKey, model, payload, env = {}) {','async function geminiCall(apiKey, model, payload, env = {}) {\n  const parts=payload.systemInstruction?.parts || [];\n  payload={...payload,systemInstruction:{parts:[...parts,{text:"Use clear Arabic for natural-language replies, food descriptions and clarifications unless another language is requested. Keep JSON keys, canonical test names, units and enum values unchanged."}]}};');
 worker=patch(worker,'`${Math.floor(minutes / 60)}h ${minutes % 60}m`','`${Math.floor(minutes / 60)} ساعة و${minutes % 60} دقيقة`');
 worker=patch(worker,/splits\.join\(" · "\)/g,'splits.map(arWorkoutLabel).join(" · ")');
 worker=patch(worker,'["yes", "y", "save", "confirm", "ok", "👍"]','["yes", "y", "save", "confirm", "ok", "👍", "نعم", "احفظ", "حفظ"]');
@@ -99,4 +108,4 @@ const adapters=await readFile(new URL('locales/ar-input.js',root),'utf8');
 worker='// Generated by npm run localize. Edit English source, locales/ar.json or locales/ar-input.js.\n'+worker+'\n'+adapters;
 parse(worker,{ecmaVersion:'latest',sourceType:'module'});
 await writeFile(new URL('worker/index.ar.js',root),worker);
-console.log('PASS: Arabic Worker and three RTL pages generated from shared source.');
+console.log('PASS: Arabic Worker and four RTL pages generated from shared source.');

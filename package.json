@@ -29,16 +29,17 @@
     "dev:ar": "npm run assets && npm run localize && wrangler dev --config wrangler.ar.toml",
     "demo:ar": "npm run localize && node scripts/demo.mjs --ar",
     "media:ar": "npm run localize && node scripts/prepare-github-media.mjs --ar",
-    "test:arabic-browser": "node --test tests/arabic-browser.test.mjs"
+    "test:arabic-browser": "node --test tests/arabic-browser.test.mjs",
+    "test:v2": "node tests/v2-browser.test.mjs"
   },
   "devDependencies": {
     "acorn": "8.15.0",
     "chart.js": "4.5.1",
-    "miniflare": "5.20260926.0-alpha",
+    "miniflare": "5.20261217.1",
     "playwright": "1.58.2",
-    "wrangler": "4.143.0"
+    "wrangler": "4.177.0"
   },
-  "version": "0.1.0",
+  "version": "2.0.0",
   "license": "MIT",
   "description": "Self-hosted single-user Telegram health tracker and dashboard on Cloudflare Workers.",
   "dependencies": {
@@ -49,6 +50,7 @@
     "esbuild": true
   },
   "overrides": {
-    "undici": "7.29.1"
+    "undici": "7.30.5",
+    "ws": "8.23.4"
   }
 }

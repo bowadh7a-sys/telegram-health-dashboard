@@ -2,7 +2,16 @@
 
 All records shown here are synthetic. Dashboard images are captures of the actual interface. Telegram images are illustrated conversations using actual command-handler responses from an in-memory test database, not captures of the Telegram app. No live messages or AI requests were sent.
 
-## Dashboard
+## Health 2027
+
+![Overview](screenshots/overview-v2.png)
+![Body composition comparison](screenshots/progress-v2.png)
+![ملخص اليوم](screenshots/ar/overview-v2.png)
+![مقارنة قياسات الجسم](screenshots/ar/progress-v2.png)
+
+Run `MEDIA=1 npm run test:v2` after localization with Playwright Chromium installed to regenerate these four fictional examples.
+
+## Classic dashboard
 
 ### Daily view — light
 

@@ -58,7 +58,7 @@ const assert = require("node:assert/strict");
     await page.locator("#caloriesRemaining").innerText(),
     "650 kcal remaining",
   );
-  assert.equal(await page.locator("#proteinVal").innerText(), "112g / 175g");
+  assert.equal(await page.locator("#proteinVal").innerText(), "112g / 140g");
   assert.equal(await page.locator("#fastingValue").innerText(), "15h 20m");
   assert.equal(await page.locator("#vacationNote").isVisible(), true);
   assert.equal(await page.locator("#view-today .hud-card").isVisible(), true);
@@ -124,7 +124,7 @@ const assert = require("node:assert/strict");
         meal_totals: { calories: 2500, protein_g: 180, fat_g: 85 },
         meals: [{}],
       },
-      targets: { calories: 2100, protein_min_g: 175, fat_max_g: 75 },
+      targets: { calories: 2100, protein_min_g: 140, fat_max_g: 70 },
     }),
   );
   assert.match(await page.locator("#proteinVal").getAttribute("class"), /ok/);

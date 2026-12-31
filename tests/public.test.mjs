@@ -239,3 +239,95 @@ test('medical uploads are rejected before downloading or calling AI by default',
   await result.task;
   assert.match(sent.at(-1),/Medical-document AI is disabled/);
 });
+
+function sampleDB() {
+  const sqlite = new DatabaseSync(':memory:');
+  sqlite.exec(readFileSync(new URL('../schema.sql',import.meta.url),'utf8'));
+  const db = {
+    prepare(sql) {
+      return {bind(...args) {
+        const statement=sqlite.prepare(sql);
+        return {
+          first:async()=>statement.get(...args),
+          all:async()=>({results:statement.all(...args)}),
+          run:async()=>{
+            const r=statement.run(...args);
+            return {meta:{changes:r.changes,last_row_id:r.lastInsertRowid}};
+          }
+        };
+      }};
+    },
+    async batch(statements) {
+      sqlite.exec('BEGIN');
+      try {
+        const result=[];
+        for(const statement of statements)result.push(await statement.run());
+        sqlite.exec('COMMIT');
+        return result;
+      } catch(e) { sqlite.exec('ROLLBACK'); throw e; }
+    }
+  };
+  return {db,sqlite};
+}
+
+test('v2 migration keeps existing activities without assigning a device',()=>{
+  const sql=new DatabaseSync(':memory:');
+  sql.exec("CREATE TABLE activities(id INTEGER PRIMARY KEY, date TEXT, name TEXT, type TEXT, duration_min REAL, calories REAL, avg_hr REAL, max_hr REAL); INSERT INTO activities(id,name) VALUES (1,'Walk')");
+  sql.exec(readFileSync(new URL('../migrations/002-v2.sql',import.meta.url),'utf8'));
+  assert.equal(sql.prepare("SELECT source FROM activities WHERE name='Walk'").get().source,'Unknown');
+  sql.close();
+});
+
+test('v2 rejects malformed estimates, retries, then saves once per Telegram message',async()=>{
+  const {c}=instance(),{db,sqlite}=sampleDB();
+  let attempts=0;
+  c.estimateMealOnce=async()=>++attempts<3?{}:{
+    description:'Test oats',parseable:true,confidence:'high',items:[{food:'Oats',grams:50,calories:190,protein_g:7,carbs_g:33,fat_g:3}],
+    total_calories:190,total_protein_g:7,total_carbs_g:33,total_fat_g:3
+  };
+  const result=await c.geminiNutrition({},'50 g oats');
+  assert.equal(attempts,3);
+  const fields=['2024-01-01','12:30',result.description,190,7,33,3,'50 g oats','high'];
+  assert.ok(await c.insertTelegramMeal(db,42,1,fields));
+  assert.equal(await c.insertTelegramMeal(db,42,1,fields),null);
+  assert.equal(sqlite.prepare('SELECT count(*) n FROM meals').get().n,1);
+  sqlite.close();
+});
+
+test('v2 screenshot preview, private callback, duplicate save, cancel, expiry, context and weekly fallback',async()=>{
+  const {c}=instance(),{db,sqlite}=sampleDB();
+  const env={HEALTH_DB:db,TELEGRAM_CHAT_ID:'42'};
+  const date=c.todayStr();
+  const workout={parseable:true,date,name:'Test walk',start_time:null,duration_min:20,
+    calories:null,active_calories:90,avg_hr:null,max_hr:null,distance_km:null};
+  const sent=[];
+  c.tgSend=async(...args)=>sent.push(args);
+  c.tgApi=async()=>({});
+  c.visionExtract=async()=>JSON.stringify(workout);
+  const count=()=>sqlite.prepare('SELECT count(*) n FROM activities').get().n;
+  await c.botAppleWorkoutPhoto('test',42,1,env,'walk','YWJj','image/png');
+  const data=sent[0][4].inline_keyboard[0][0].callback_data;
+  const query={data,message:{chat:{type:'private',id:42}},from:{id:7}};
+  await c.handleHealthCallback(query,env);
+  assert.equal(count(),0);
+  query.from.id=42;
+  await c.handleHealthCallback(query,env);
+  await c.handleHealthCallback(query,env);
+  assert.equal(count(),1);
+  await c.botAppleWorkoutPhoto('test',42,2,env,'walk','YWJj','image/png');
+  assert.match(sent.at(-1)[2],/already recorded/);
+  c.workersAI=async()=>({response:{type:'workout',split:'Legs',date}});
+  assert.equal(await c.prepareChatAction(env,42,3,'Should I log legs?'),null);
+  const pending=await c.prepareChatAction(env,42,4,'I trained legs');
+  await c.resolveChatAction(db,42,pending.id,'cancel');
+  await c.resolveChatAction(db,42,pending.id,'save');
+  const expired=await c.prepareChatAction(env,42,5,'I trained legs');
+  sqlite.exec('UPDATE health_pending_actions SET expires_at=0');
+  await c.resolveChatAction(db,42,expired.id,'save');
+  assert.equal(sqlite.prepare('SELECT count(*) n FROM workout_tags').get().n,0);
+  assert.equal((await c.weeklyCoach(db,env)).ai,false);
+  const history=await c.historicalEvidence(db,env,'compare last 7 days',date,date);
+  assert.equal(history.current.sessions,1);
+  assert.equal(history.previous.sessions,0);
+  sqlite.close();
+});

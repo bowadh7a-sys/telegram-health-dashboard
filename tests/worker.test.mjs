@@ -25,6 +25,8 @@ test("fresh Worker: login, protected assets, empty data, manual write and histor
         ASSETS: async (request) => {
           const name = new URL(request.url).pathname;
           const files = {
+            "/health-2027.html":"health-2027.html",
+            "/ar/health-2027.html":"ar/health-2027.html",
             "/login.html": "login.html",
             "/ar/login.html":"ar/login.html",
             "/ar/dashboard.html":"ar/dashboard.html",
@@ -78,8 +80,16 @@ test("fresh Worker: login, protected assets, empty data, manual write and histor
     assert.equal(login.status, 302);
     const cookie = login.headers.get("Set-Cookie").split(";")[0];
     const headers = { Cookie: cookie };
+    assert.match(await (await mf.dispatchFetch("https://local/",{headers})).text(),/id="brand"/);
+    for (const path of ["overview","overview?section=records","review?period=7","preferences"]) {
+      const url="https://local/api/"+path;
+      assert.equal((await mf.dispatchFetch(url)).status,401);
+      const response=await mf.dispatchFetch(url,{headers});
+      assert.equal(response.status,200,path+" "+await response.clone().text());
+      if(path==="overview") assert.deepEqual((await response.json()).ib,[]);
+    }
     assert.match(
-      await (await mf.dispatchFetch("https://local/", { headers })).text(),
+      await (await mf.dispatchFetch("https://local/classic", { headers })).text(),
       arabic?/تغذية اليوم/:/Today’s nutrition/,
     );
     assert.equal(
@@ -93,6 +103,14 @@ test("fresh Worker: login, protected assets, empty data, manual write and histor
     assert.equal(data.timezone, "UTC");
     assert.equal(data.summary.meals.length, 0);
     assert.equal(data.targets.calories, 2000);
+    const scan = await mf.dispatchFetch("https://local/api/add", {
+      method:"POST", headers:{...headers,"Content-Type":"application/json"},
+      body:JSON.stringify({table:"inbody",fields:{date:data.today,weight_kg:80,fat_pct:25,fat_mass_kg:20,smm_kg:31}})
+    });
+    assert.equal(scan.status,200);
+    const overview=await (await mf.dispatchFetch("https://local/api/overview",{headers})).json();
+    assert.equal(overview.ib[0].fat_mass_kg,20);
+    assert.equal(overview.ib[0].smm_kg,31);
     const add = await mf.dispatchFetch("https://local/api/add", {
       method: "POST",
       headers: { ...headers, "Content-Type": "application/json" },

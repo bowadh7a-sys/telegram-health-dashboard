@@ -11,7 +11,7 @@ function harness(){
  const sql=new DatabaseSync(':memory:');
  return readFile(new URL('schema.sql',root),'utf8').then(schema=>{
  sql.exec(schema);const messages=[],store=new Map();
- const db = { prepare(q) { return { bind(...args) { return {
+ const db = { async batch(stmts){const rows=[]; for(const stmt of stmts) rows.push(await stmt.run()); return rows}, prepare(q) { return { bind(...args) { return {
  first: async () => sql.prepare(q).get(...args),
  all: async () => ({results:sql.prepare(q).all(...args)}),
  run: async () => { const r=sql.prepare(q).run(...args); return {meta:{changes:Number(r.changes),last_row_id:Number(r.lastInsertRowid)}}; }
@@ -26,7 +26,7 @@ function harness(){
 }
 test('Arabic/Persian digits, month ranges, leap days and invalid dates',async()=>{
  const h=await harness();try{
- for(const text of ['من ٣ إلى ٦ سبتمبر ٢٠٢٦','۳-۶ سبتمبر ۲۰۲۶','2026-09-03 to 2026-09-06']) assert.deepEqual(JSON.parse(JSON.stringify(h.ctx.parseVacationPeriod(text))),{start:'2026-09-03',end:'2026-09-06'});
+ for(const text of ['من ٣ إلى ٦ أبريل ٢٠٢٤','۳-۶ أبريل ۲۰۲۴','2024-04-03 to 2024-04-06']) assert.deepEqual(JSON.parse(JSON.stringify(h.ctx.parseVacationPeriod(text))),{start:'2024-04-03',end:'2024-04-06'});
  assert.equal(h.ctx.parseVacationPeriod('٣٠ فبراير ٢٠٢٦ إلى ٣ مارس ٢٠٢٦'),null);
  assert.equal(h.ctx.parseVacationPeriod('٦ إلى ٣ سبتمبر ٢٠٢٦'),null);
  assert.equal(h.ctx.resolveWorkoutSplit('أرجل'),'Legs');

@@ -22,7 +22,7 @@ const response = await fetch(
     body: JSON.stringify({
       url: new URL("/telegram-webhook", url).href,
       secret_token: secret,
-      allowed_updates: ["message", "edited_message"],
+      allowed_updates: ["message", "edited_message", "callback_query"],
     }),
   },
 ).catch(() => {

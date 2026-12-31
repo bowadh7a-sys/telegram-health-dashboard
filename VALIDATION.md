@@ -1,4 +1,11 @@
-# Validation — 29 September 2026
+# Validation · 2.0
+
+- Synthetic Chrome tests in both languages cover all four views at 320, 390 and 1280 px, chart switching, comparison, persistence, negative fat loss, missing measurements and period summaries.
+- Local database tests cover the additive migration, meal retries, duplicate delivery, screenshot review, owner checks, cancellation, expiry, historical evidence and weekly fallback.
+- Both built Workers were tested with local D1 and KV, including protected overview, records, preferences, review and Classic routes.
+- External Telegram, model providers and production accounts were not used for these checks. Recheck provider availability, account permissions and quotas on your own installation.
+
+## Earlier validation — 29 September 2026
 
 This report describes local checks on the public starter. It does not certify the application or claim that another person's accounts are connected.
 

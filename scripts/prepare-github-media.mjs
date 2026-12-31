@@ -14,7 +14,7 @@ const out = new URL(arabic?'docs/screenshots/ar/':'docs/screenshots/', root);
 await mkdir(out, { recursive: true });
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec(await readFile(new URL('schema.sql', root), 'utf8'));
-const db = { prepare(sql) { return { bind(...args) { return {
+const db = { async batch(stmts){const rows=[]; for(const stmt of stmts) rows.push(await stmt.run()); return rows}, prepare(sql) { return { bind(...args) { return {
   first: async () => sqlite.prepare(sql).get(...args),
   all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
   run: async () => { const r = sqlite.prepare(sql).run(...args); return { meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } }; },

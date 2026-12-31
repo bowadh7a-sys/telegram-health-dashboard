@@ -1,10 +1,12 @@
-# Telegram Health Dashboard
+# Telegram Health Dashboard · 2.0
 
 English · [العربية — واجهة وبوت ودليل إعداد](README.ar.md)
 
 Log through Telegram. Review your daily data in a private dashboard.
 
-![Today view — synthetic example data](docs/screenshots/today-light.png)
+![Today view — synthetic example data](docs/screenshots/overview-v2.png)
+
+**New in the 2027 UI** · [Compare body measurements](docs/screenshots/progress-v2.png), review your week with `/coach` and preview a workout screenshot with `/legs`. [Upgrade guide](SETUP.md)
 
 - Track meals, macros, supplements and workouts in one place.
 - See daily progress and estimated fasting. Vacation keeps your records visible while excluding those days from weekly adherence and workout totals.
@@ -44,7 +46,7 @@ The rest of this README describes the online edition.
 
 Edit `worker/config.js` for your timezone, targets, supplements and optional reminders. Defaults are examples, not recommendations. The setup guide covers deployment, optional target trials and webhook registration. Once deployed, the bot runs without a local machine.
 
-Gemini handles conversation and food parsing. Use explicit commands to record entries; casual chat does not save meals. `/today` and `/week` read your records without AI. The dashboard includes history, manual body-composition and lab/report records, and CSV exports.
+Gemini handles conversation and food parsing. Chat is read-only by default. Optional recording previews require confirmation. `/today` uses your records directly. Weekly coaching uses local rules unless you enable record-aware AI. The dashboard includes history, manual body-composition and lab/report records, and CSV exports.
 
 Tracker connections are optional. The Garmin connector is experimental and unofficial. Other devices need an adapter for their API or export format; those adapters are not included. See [tracker connections](docs/TRACKERS.md).
 

@@ -1,5 +1,34 @@
 # Set up a private instance
 
+## Upgrade from 0.1
+
+**New installations** skip this section and use `schema.sql` only.
+
+Back up D1 first. Keep your existing database, KV bindings, secrets and settings. Merge your non-secret overrides into the new config locally. Run the following once from the updated checkout, using your own database name if different.
+
+```sh
+npm ci
+npx wrangler d1 execute personal-health --remote --file=migrations/002-v2.sql
+npm run deploy
+npm run webhook
+```
+
+The last step uses your ignored `.env` and enables button callbacks. Verify login, the old records at `/classic`, and `/today`. Cancel a test preview and check that no session was added. If you need to roll back, restore the earlier Worker and keep the additive database fields.
+
+## Using 2.0
+
+Choose **Show** for one measurement or tap metric buttons to compare charts. This browser remembers your choices. Overview shows up to 12 scans. Progress includes the last scan before the selected period when available. Fat lost is baseline fat mass minus measured fat mass, in kg. Negative means gain. Two fat mass readings are required. Body fat percentage changes use percentage points.
+
+Send a single Apple Fitness summary with `/legs` or `/workout`. Include the date in the caption if missing. Check the OCR, then Save or Cancel within 15 minutes. A text-only split is still a tag. A different screenshot of the same workout may evade duplicate detection. Check the log before resending a new message.
+
+In `worker/config.js`, keep these options off until you have reviewed [privacy](PRIVACY.md).
+
+- `actionPreviewsEnabled` lets the model propose meals, supplements, workout tags, vacations, preferences and dated nutrition targets. Explicit commands and exact supplement aliases keep their existing behavior. For overlapping target plans, the latest approved plan wins on matching days.
+- `aiRecordContextEnabled` includes history and saved chat preferences in answers. It lets the weekly coach choose from computed review prompts. Set goal and language under Tools. A goal alone never changes targets.
+- `workersAIEnabled` uses the optional Cloudflare AI binding named `AI` and `chatModel` for conversation and previews. Add an `[ai]` section with `binding = "AI"` to the selected Wrangler configuration if using it. Keep Gemini configured for extraction and planning.
+- `geminiFallbackModel` is an optional second model. Leave it null to avoid switching providers’ model tiers. Check cost and quota first.
+
+
 These instructions install the **fully online edition**. The alternative **local AI-managed approach** runs the Telegram service and database on your computer, using your chosen cloud AI provider or an on-device model. The computer must remain awake and online. The existing separate Mac prototype uses Claude Code; other AI systems require adapters. See [the two options](README.md#two-ways-to-run-it) before choosing.
 
 Use a **new Telegram bot and new Cloudflare resources**. Do not reuse another person's deployment, database or bot.
@@ -67,7 +96,7 @@ For Gemini chat and food parsing, create a key in [Google AI Studio](https://ais
 npx wrangler secret put GEMINI_API_KEY
 ```
 
-`worker/config.js` selects `gemini-3.5-flash-lite`; `GEMINI_MODEL` may override it. Check current model availability/free quota for your project. Workers AI and Groq are not used. A 429 stops that AI request; it does not switch to another model or upgrade billing. Database commands and manual entry still work.
+`worker/config.js` selects `gemini-3.5-flash-lite`; `GEMINI_MODEL` may override it. Check current model availability/free quota for your project. By default a quota error stops that request. If you configure a fallback, the second model may be tried. Database commands and manual entry still work.
 
 Keep `aiRecordContextEnabled` and `medicalDocumentAIEnabled` false for the unpaid starter. Personal-record chat requires a separate assessment of provider terms and data handling; enabling a switch does not change those terms. Manual records and deterministic /today summaries remain available.
 

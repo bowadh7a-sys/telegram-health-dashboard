@@ -1,0 +1,312 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>صحتي 2027 · لوحة المتابعة</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;--bg:#090e14;--card:#121a24;--b:#24303c;--ink:#f2f6fb;--mut:#9cacc0;--teal:#49e2bd;--blue:#72afff;--purple:#bb9bff;--gold:#f7ba66;--red:#ff8981;--rail:#283443;--soft:#192432;--radius:20px}
+html.light{color-scheme:light;--bg:#eff4f6;--card:#fff;--b:#dce5ec;--ink:#142239;--mut:#53657b;--teal:#007d66;--blue:#2165bf;--purple:#7651bb;--gold:#9c5b00;--red:#b0413d;--rail:#e5ebf0;--soft:#f3f6fa}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--b);background:var(--card);border-radius:11px;padding:9px 13px;min-height:40px;min-width:0}
+button,select,summary,input[type=date]{cursor:pointer}button:hover,summary:hover{color:var(--teal)}button:disabled{opacity:.35;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button,.line,.brand,nav,.heading,.tools,.row,.pill,.cap,.actions{display:flex;align-items:center;gap:10px}
+.line,.row,.heading{justify-content:space-between}.tools,.actions{gap:7px}.cap{font-weight:620;font-size:17px;letter-spacing:-.4px}.i{width:20px;height:20px;flex:none;vertical-align:middle;stroke:currentColor;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round}
+header{border-bottom:1px solid var(--b);background:var(--bg)}.wrap,main,footer{max-width:1220px;margin:auto;padding-inline:28px}.wrap{height:76px}.brand{font-size:21px;font-weight:730;letter-spacing:-.9px}.brand .i{width:34px;height:34px;color:var(--teal);stroke-width:2.4}.brand span{color:var(--mut);font-weight:440;margin-left:-5px}nav{gap:4px}nav button,.flat{background:none;border:0;color:var(--mut);font-weight:560;font-size:14px;justify-content:center}nav button{padding-inline:16px;gap:8px}nav button[aria-current]{color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,transparent)}nav .i{width:18px}
+.avatar,.icon{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:var(--soft);color:var(--mut);font-size:13px;font-weight:650}.icon{padding:0;min-height:38px}.avatar{background:#203f40;color:#83edce;border:1px solid #325754}
+.heading{margin:30px 0 22px;flex-wrap:wrap}h1,h2,p{margin:0}h1{font-size:34px;letter-spacing:-1.45px;line-height:1.15}h2{font-size:18px;letter-spacing:-.55px}p,.mut,small{color:var(--mut)}small,.small{font-size:13px}.kicker{font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:1.6px;color:var(--teal);margin-bottom:7px}
+.grid,.half,.stats{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:18px}.half{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(4,1fr)}.grid>* ,.half>*{min-width:0}.stack{display:flex;flex-direction:column;gap:18px}.card{border:1px solid var(--b);background:var(--card);border-radius:var(--radius);padding:23px;min-width:0}.tint{color:var(--c,var(--teal))}.pill{font-size:12px;font-weight:600;color:var(--c,var(--teal));background:color-mix(in srgb,currentColor 10%,transparent);padding:5px 10px;border-radius:99px;gap:5px;width:fit-content}.pill .i{width:15px;height:15px}.flat{min-height:30px;padding:2px;color:var(--teal);gap:5px}.flat .i{width:16px;height:16px}
+.nut{display:grid;grid-template-columns:42% 1fr;gap:7%;align-items:center;flex:1;margin:20px 0 12px}.ring{position:relative;max-width:224px;aspect-ratio:1;margin:auto;width:100%;background:radial-gradient(ellipse,color-mix(in srgb,var(--teal) 7%,transparent),transparent 69%)}.ring svg.dial{width:100%;height:100%;transform:rotate(-90deg)}.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.center .i{width:24px;height:24px}.center b{font-size:clamp(32px,3.5vw,48px);line-height:1.1;letter-spacing:-2px;margin:6px 0 0}.macro+.macro{margin-top:22px}.bar{height:8px;background:var(--rail);border-radius:9px;margin:9px 0 5px;overflow:hidden}.bar i{display:block;width:var(--w);height:100%;background:var(--c);border-radius:8px}.macro b{font-size:15px}.macro small{font-size:12px}.bottom{border-top:1px solid var(--b);padding-top:15px;margin-top:auto}.big{font-size:34px;font-weight:670;letter-spacing:-1.25px;line-height:1.2}.big small{font-size:16px;letter-spacing:0;font-weight:500}.val{display:flex;gap:12px;align-items:center;margin:12px 0 5px}.chart{width:100%;display:block;overflow:visible}.plot{position:relative}.plot button{position:absolute;transform:translate(-50%,-50%);border:0;background:none;min-height:26px;width:26px;padding:0;border-radius:50%}.plot button:hover{background:color-mix(in srgb,var(--c) 20%,transparent)}.axis{font-size:12px;color:var(--mut)}.break{border-top:1px solid var(--b);padding:16px 0}.break:last-child{padding-bottom:0}.square{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;flex:none;color:var(--c,var(--teal));background:color-mix(in srgb,currentColor 11%,transparent)}.square .i{width:22px;height:22px}.fill{flex:1;min-width:0;overflow-wrap:anywhere}.right{text-align:right;flex:none}.row{gap:14px}.row b{display:block;font-weight:580}.row small{display:block;margin-top:3px}.mini .big{font-size:29px;margin:13px 0 5px}.mini{padding:20px}.coach{background:linear-gradient(110deg,color-mix(in srgb,var(--teal) 8%,var(--card)),var(--card));border-color:color-mix(in srgb,var(--teal) 24%,var(--b))}.coach p{color:var(--ink);margin-top:9px}.space{margin-bottom:18px}summary{font-weight:600}details p,details .row{margin-top:12px}
+footer{padding-block:22px 38px;font-size:12px;color:var(--mut)}dialog{color:var(--ink);border:1px solid var(--b);border-radius:22px;width:min(450px,93vw);background:var(--card);padding:24px}dialog::backdrop{background:#0009}dialog p{margin:14px 0}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.calendar button{flex-direction:column;gap:4px;background:var(--soft);padding:10px 1px;border-color:transparent}.calendar button.sel{border-color:var(--blue)}.calendar b{font-size:19px}.calendar i{height:6px;width:6px;border-radius:50%;background:var(--rail)}.calendar i.on{background:var(--blue)}.controls{display:flex;flex-wrap:wrap;gap:10px}.controls input{flex:1;min-width:140px}.chips{display:flex;gap:7px;flex-wrap:wrap}.chips button{font-size:13px;padding:6px 11px;min-height:35px}.chips button.active{background:var(--teal);color:var(--bg);border-color:var(--teal);font-weight:650}.note{margin-top:14px;font-size:13px}.tip{min-height:21px;font-size:13px;color:var(--mut);margin:7px 0 0}.stamp{font-size:13px;color:var(--mut)}.date{font-size:14px;max-width:170px}.number{font-size:24px;font-weight:650;letter-spacing:-.8px}.stats .card{padding:17px}
+@media(max-width:980px){.grid{grid-template-columns:1fr}.wrap,main,footer{max-width:780px;padding-inline:19px}nav button{padding:9px}.brand span,.avatar{display:none}.nut{grid-template-columns:40% 1fr}.ring{max-width:190px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:730px){body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--b);z-index:5;justify-content:space-evenly;padding:6px 2px calc(6px + env(safe-area-inset-bottom))}nav button{font-size:11px;flex-direction:column;padding:6px 2px;gap:4px;flex:1}nav .i{width:21px;height:21px}.wrap{height:58px}.brand{font-size:18px}.brand span{display:inline}.brand .i{width:28px}.wrap,main,footer{padding-inline:14px}.heading{margin:18px 0 14px;gap:10px}h1{font-size:26px}.kicker{font-size:10px;margin-bottom:3px}.card{padding:16px;border-radius:17px}.grid,.stack,.half,.stats{gap:12px}.space{margin-bottom:12px}.cap,h2{font-size:16px}.nut{grid-template-columns:40% 1fr;gap:5%;margin:9px 0 12px}.macro+.macro{margin-top:12px}.macro b,.macro .line{font-size:13px}.macro .line{gap:2px}.macro small{font-size:11px}.bar{margin:5px 0;height:6px}.center b{font-size:30px}.center small{font-size:11px}.center .i{width:17px;height:17px}.bottom{padding-top:12px;font-size:13px}.mini .big{font-size:24px}.mini{padding:14px}.mini .cap{font-size:14px;gap:6px}.mini small{font-size:12px}.row{gap:9px;font-size:14px}.square{width:34px;height:36px}.big{font-size:30px}.actions{gap:4px}.actions button{width:32px;padding:4px;justify-content:center}.date{max-width:146px;padding:6px;font-size:13px}.stamp{font-size:11px}.calday .kicker{display:none}.calday h1{font-size:23px}.calday{flex:1}.mobilecol{grid-template-columns:1fr}.calendar small{font-size:11px}.calendar{gap:4px}.calendar b{font-size:16px}.icon{min-height:34px;width:34px;height:34px}.tools{gap:8px}.tip{font-size:12px}.flat{font-size:13px}.axis{font-size:11px}.val{flex-wrap:wrap;gap:7px}.row small{font-size:12px}.stats .card{padding:12px}.number{font-size:21px}}
+@media(max-width:370px){.calday{flex-basis:100%}.nut{gap:4%;grid-template-columns:38% 1fr}.macro b,.macro .line{font-size:12px}.center b{font-size:24px}.mini .cap{font-size:13px}.mini .big{font-size:21px}.mini{padding:10px}.stamp{display:none}}
+@media(max-width:980px){.daily{display:flex;flex-direction:column}.daily>:nth-child(2){order:4}.daily>:nth-child(4){display:contents}.daily>:nth-child(3){order:2}.daily .coach{order:3}}.right{max-width:38%;overflow-wrap:anywhere}.daily>.stack>.card:last-child{flex:1}
+.daily>article:nth-child(2){display:flex;flex-direction:column}.daily>article:nth-child(2) .bottom{padding-top:13px}.bottom small b{color:var(--ink);font-weight:600}.daily .tip{margin-bottom:10px}@media(max-width:460px){.daily>article:nth-child(2) .bottom small b{display:block}.macro .line span{font-size:12px}.calday h1{font-size:21px}.macro b{font-size:12px}.calendar small{font-size:10px}}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}.links a{display:block;padding:12px 0;border-bottom:1px solid var(--b)}.links{margin:14px 0}.utilities{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px;padding-top:12px}.utilities #notice{color:var(--gold)}#advice{white-space:pre-line}#modal{max-height:90dvh;overflow:auto}nav [aria-current]{box-shadow:inset 0 -2px var(--teal)}.chips button[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}.chips button.active{color:var(--bg)}.coaching{margin-top:14px}.tint b{color:var(--ink)}.heading{margin-top:18px}.date{min-width:0}
+.comparison table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}.comparison th,.comparison td{text-align:right;padding:8px 3px;border-bottom:1px solid var(--b)}.comparison th:first-child{text-align:left}.comparison th{font-weight:560}.comparison p{overflow-wrap:anywhere}@media(max-width:440px){.comparison table{font-size:12px}.comparison th,.comparison td{padding:8px 1px}}#notice{overflow-wrap:anywhere}
+.trends{min-width:0}.trends select{font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--b);border-radius:10px;padding:7px}.trends .chips{flex-wrap:wrap}.trends .chips button{padding:6px 9px;font-size:13px}.plot,.axis,.val,.big{direction:ltr}.trends .controls{flex-wrap:wrap}
+#modal label{display:block;margin:12px 0}#modal input,#modal select{max-width:100%;font:inherit;padding:6px}
+</style><style id="arabic-layout">
+body,input,button,select,textarea{font-family:Tahoma,Arial,sans-serif;letter-spacing:normal!important}
+body{line-height:1.65}h1,h2,h3,.label,.card-title{letter-spacing:normal!important}
+input[type=date],input[type=time],input[type=number],input[inputmode=decimal],code,pre{direction:ltr;unicode-bidi:isolate}
+input[type=text],textarea,.meal-name,.rep-summary{unicode-bidi:plaintext}
+code,pre{display:inline-block;text-align:left}pre{display:block;overflow:auto}
+.progress-bar,.hud-fill{margin-inline-start:0}
+.macro-value{direction:ltr;unicode-bidi:isolate}.card{min-width:0}canvas{max-width:100%}th,td{text-align:start}.meal-time{direction:ltr;unicode-bidi:isolate}
+</style><style>.right{text-align:left}.flat .i,.actions button .i{transform:scaleX(-1)}.kicker{letter-spacing:normal}.axis{direction:ltr}</style><body>
+<header><div class="wrap line"><div class="brand" id="brand"></div><nav aria-label="لوحة المتابعة"></nav><div class="tools"><button id="theme" class="icon" aria-label="تغيير المظهر"></button><button class="icon" id="settings" aria-label="الأدوات والحساب"></button></div></div></header>
+<div class="wrap utilities" style="height:auto"><button id="reload" class="flat">تحديث</button><a href="/manage">إدارة السجل</a><a href="/classic">الواجهة السابقة</a><span role="status" id="notice"></span></div><main><p>جارٍ تحميل السجل…</p></main><footer></footer><dialog id="modal"></dialog>
+ <script>
+const $=q=>document.querySelector(q);
+let D,today,oldest,day,view=0,range="هذا العام",uid=0;
+const paths={
+pulse:'M2 12h5l3-9 4 18 3-9h5',home:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+graph:'M3 3v18h18M6 15l5-6 4 3 6-8',gym:'M7 6l11 11M3 7l4-4 3 3-4 4zM14 18l4-4 3 3-4 4zM2 4l2-2M20 22l2-2',
+book:'M4 4a2 2 0 0 1 2-2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM14 2v6h6M8 12h8M8 16h6',
+sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
+moon:'M21 14a9.5 9.5 0 1 1-11-11 8 8 0 0 0 11 11z',
+gear:'M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+left:'M15 6l-6 6 6 6',right:'M9 6l6 6-6 6',x:'M6 6l12 12M18 6 6 18',
+flame:'M12 2c0 5-7 8-7 13a7 7 0 0 0 14 0c0-4-2-7-4-8l-1 4c1-4-1-8-2-9zM12 14c-5 5-1 7 0 7 3 0 4-3 0-7z',
+food:'M5 3v6m-3-6v6q3 4 6 0V3M5 11v10M19 3q-6 2-5 11h5m0-11v18',
+clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2',
+spark:'M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9zM19 2v6m-3-3h6',
+walk:'M16 4a2 2 0 1 1-4 0 2 2 0 0 1 4 0M5 13l2-4 5-1 3 4 5 1M12 8l-2 7 5 2 1 5M10 15l-3 6-4 1',
+bowl:'M2 11h20q-2 9-10 9T2 11M6 10q0-4 4-4t4 4M12 7q3-5 7-4 0 5-4 7M8 21h8',
+pill:'M4 13l9-9a5 5 0 0 1 7 7l-9 9a5 5 0 0 1-7-7zM9 8l7 7',
+lab:'M9 3h6M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 14h8',
+scale:'M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3M7 9q5-5 10 0M12 12l2-4',
+};
+const icon=k=>`<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[k]}"/></svg>`;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=(v,p=0)=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:p});
+const date=(d,options={day:'numeric',month:'short',year:'numeric'})=>new Date(d+'T12:00Z').toLocaleDateString('ar-u-ca-gregory-nu-latn',{...options,timeZone:'UTC'});
+const short=d=>date(d,{day:'numeric',month:'short'}), shift=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10);
+const when=(a,d=day)=>a.filter(x=>x.date===d),sum=(a,k)=>a.reduce((s,m)=>s+(m[k]||0),0),vac=d=>D.vac.some(v=>d>=v.start_date&&d<=v.end_date);
+const duration=n=>n==null?'—':Math.floor(n/60)+"س"+n%60+"د", signed=v=>(v>0?'+':v<0?'−':'')+fmt(Math.abs(v),1);
+const cap=(i,title,c='teal')=>`<h2 class="cap"><span class="tint" style="--c:var(--${c})">${icon(i)}</span>${title}</h2>`;
+const link=(v,s)=>`<button class="flat" onclick="go(${v})">${s}${icon('right')}</button>`;
+const row=(i,c,title,sub,value='',extra='')=>`<div class="row break"><span class="square" style="--c:var(--${c})">${icon(i)}</span><div class="fill"><b>${esc(title)}</b><small>${esc(sub)}</small></div><div class="right"><b>${esc(value)}</b><small>${esc(extra)}</small></div></div>`;
+const tabs=["اليوم","التقدم","التمارين","السجل"];
+$('#brand').innerHTML=icon('pulse')+"صحتي <span>2027</span>";
+function go(n){if(n===3)recordData=null;view=n;render();window.scrollTo(0,0)}
+function pick(d){if(d>=oldest&&d<=today)refresh(d);else render()}
+function controls(){const first=oldest;return `<div class="actions"><button aria-label="اليوم السابق" onclick="pick(shift(day,-1))" ${day<=first?'disabled':''}>${icon('left')}</button><input class="date" type="date" min="${first}" max="${today}" aria-label="Selected date" value="${day}" onchange="pick(this.value)"><button aria-label="Next day" onclick="pick(shift(day,1))" ${day===today?'disabled':''}>${icon('right')}</button></div>`}
+const head=(title,control='',label="لوحة الصحة")=>`<div class="heading"><div class="calday"><div class="kicker">${label}</div><h1>${title}</h1></div>${control}</div>`;
+const stats=[['weight_kg',"الوزن","كغ",'teal'],['fat_pct',"نسبة الدهون",'%','gold'],['smm_kg',"كتلة العضلات الهيكلية","كغ",'blue'],['fat_mass_kg',"كتلة الدهون","كغ",'purple']];
+stats.push(['fat_loss',"الدهون المفقودة","كغ",'teal']);
+let chosen=[];
+try {
+ const keys=JSON.parse(localStorage.getItem('body-charts'));
+ if(Array.isArray(keys)) chosen=stats.map((s,i)=>keys.includes(s[0])?i:-1).filter(i=>i>=0);
+} catch {}
+function metrics(mini){return chosen.length?chosen:mini?[0]:[0,1,2,3]}
+function choose(i,mini,replace){
+ const current=metrics(mini);
+ chosen=replace?[i]:current.includes(i)?current.filter(n=>n!==i):[...current,i];
+ if(!chosen.length)chosen=[i];
+ try{localStorage.setItem('body-charts',JSON.stringify(chosen.map(n=>stats[n][0])))}catch{}
+ render();
+ document.querySelector(replace?'#primary':'#metric'+i)?.focus({preventScroll:true});
+}
+function charts(scans,mini=false){
+ const indices=metrics(mini),first=scans.find(s=>Number.isFinite(s.fat_mass_kg));
+ const rows=scans.map(s=>({...s,fat_loss:Number.isFinite(s.fat_mass_kg)?Number((first.fat_mass_kg-s.fat_mass_kg).toFixed(2)):null}));
+ return `<section class="trends">
+ <div class="controls space"><label>${"عرض"} <select id="primary" onchange="choose(+this.value,${mini},true)">${indices.length>1?"<option disabled selected>مقارنة</option>":''}${stats.map(([,name],i)=>`<option value="${i}" ${indices.length===1&&indices.includes(i)?'selected':''}>${name}</option>`).join('')}</select></label>
+ <div class="chips" role="group" aria-label="مقارنة القياسات">${stats.map(([,name],i)=>`<button id="metric${i}" aria-pressed="${indices.includes(i)}" onclick="choose(${i},${mini},false)">${indices.includes(i)?'✓ ':'+ '}${name}</button>`).join('')}</div></div>
+ <div class="${mini||indices.length===1?'stack':'half mobilecol'}">${indices.map(i=>chart(rows,i,mini)).join('')}</div></section>`
+}
+function chart(scans,index,mini=false){
+ const [key,title,u,c]=stats[index],a=scans.filter(s=>Number.isFinite(s[key])),f=a[0],l=a.at(-1),id=++uid;
+ if(key==='fat_loss'&&a.length<2)return `<article class="card"><h2>${title}</h2><p>يلزم قياسان لكتلة الدهون.</p></article>`;
+ if(!a.length)return `<article class="card"><h2>${title}</h2><p>لا توجد قياسات في الفترة المحددة.</p></article>`;
+ const ys=a.map(s=>s[key]),lo=Math.min(...ys),hi=Math.max(...ys),delta=l[key]-f[key];
+ const pts=a.map(s=>[+(9+442*(Date.parse(s.date)-Date.parse(scans[0].date))/(Date.parse(scans.at(-1).date)-Date.parse(scans[0].date)||1)).toFixed(1),+(12+98*(hi-s[key])/(hi-lo||1)).toFixed(1)]);
+ const point=pts.map(p=>p.join(',')).join(' '), label=s=>date(s.date)+' · '+s[key]+' '+u;
+ return `<article class="card" style="--c:var(--${c})"><div class="line">${cap(index===0?'scale':'graph',title,c)}${mini?link(1,"التقدم"):"<small>تكوين الجسم</small>"}</div>
+ <div class="val"><span class="big">${fmt(l[key],2)} <small>${u}</small></span>${a.length>1?'<span class="pill">'+signed(delta)+(u==='%'?" نقطة مئوية":" كغ")+'</span>':''}<small>${short(l.date)} · آخر قياس</small></div>
+ <div class="plot"><svg viewBox="0 0 460 126" class="chart" role="img" aria-label="${title} · ${label(f)} → ${label(l)}">
+ <defs><linearGradient id="fill${id}" x2="0" y2="1"><stop stop-color="var(--c)" stop-opacity=".27"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs>
+ <path d="M9 12H451M9 61H451M9 110H451" stroke="var(--rail)" stroke-dasharray="4 5"/>
+ <polygon points="${pts[0][0]},126 ${point} ${pts.at(-1)[0]},126" fill="url(#fill${id})"/><polyline points="${point}" fill="none" stroke="var(--c)" stroke-width="3" stroke-linejoin="round"/>
+ ${pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i===pts.length-1?5:3.7}" fill="${i?'var(--c)':'var(--card)'}" stroke="var(--c)" stroke-width="2"/>`).join('')}</svg>
+ ${pts.map(([x,y],i)=>`<button style="left:${x/4.6}%;top:${y/1.26}%" aria-label="${label(a[i])}" onfocus="tip(this)" onclick="tip(this)" onmouseenter="tip(this)"></button>`).join('')}</div>
+ <div class="line axis"><span>${short(scans[0].date)} ’${scans[0].date.slice(2,4)}</span><span>${a.length} قياسات</span><span>${short(scans.at(-1).date)} ’${scans.at(-1).date.slice(2,4)}</span></div>
+ <p class="tip">${a.length>1?"القياس المرجعي · "+label(f):"قياس واحد فقط"}</p>${key==='fat_loss'?"<small>منذ "+date(f.date)+" · السالب يعني زيادة الدهون.</small>":''}${mini&&metrics(true).length===1?"<div class=\"line bottom\"><small>نسبة الدهون <b>"+fmt(l.fat_pct,1)+"%</b></small><small>العضلات <b>"+fmt(l.smm_kg,1)+" كغ</b></small><small>كتلة الدهون <b>"+fmt(l.fat_mass_kg,1)+" كغ</b></small></div>":''}</article>`
+}
+function tip(btn){btn.closest('article').querySelector('.tip').textContent=btn.getAttribute('aria-label')}
+function nutrition(m,t){
+ const kcal=sum(m,'calories'),rest=t.calories-kcal,pro=sum(m,'protein_g'),fat=sum(m,'fat_g'),carb=sum(m,'carbs_g');
+ const bar=(name,v,max,c,kind)=>!m.length?'<div class="macro line"><b>'+name+'</b><small>— / '+max+" غ</small></div>":`<div class="macro" style="--c:var(--${v>max&&kind==="الحد الأعلى"?'red':c})"><div class="line"><b>${name}</b><span><b>${fmt(v,1)} غ</b> <small>/ ${fmt(max)} غ</small></span></div><div class="bar"><i style="--w:${Math.min(v/max*100,100)}%"></i></div><small>${v>max?fmt(v-max,1)+" غ فوق "+kind:fmt(max-v,1)+" غ حتى "+kind}</small></div>`;
+ return `<article class="card" style="display:flex;flex-direction:column"><div class="line">${cap('food',"التغذية")}<span class="pill" style="--c:var(--${rest<0?'red':'teal'})">${m.length?fmt(kcal/t.calories*100)+"٪ من الهدف":"لا توجد وجبات"}</span></div>
+ <div class="nut"><div class="ring"><svg class="dial" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="90" fill="none" stroke="var(--rail)" stroke-width="13"/><circle cx="100" cy="100" r="90" pathLength="100" stroke-dasharray="${Math.min(100,kcal/t.calories*100)} 100" fill="none" stroke="var(--${rest<0?'red':'teal'})" stroke-linecap="round" stroke-width="13"/></svg><div class="center"><span class="tint">${icon('flame')}</span><b>${m.length?fmt(kcal):'—'}</b><small>سعرة متناولة</small></div></div>
+ <div>${bar("البروتين",pro,Number(t.protein_min_g),'blue',"الهدف")}${bar("الدهون",fat,Number(t.fat_max_g),'gold',"الحد الأعلى")}<div class="macro line"><b>الكربوهيدرات</b><b>${m.length?fmt(carb,1)+" غ":'—'}</b></div></div></div>
+ <div class="line bottom"><span class="mut">الهدف · ${fmt(t.calories)} سعرة</span><b class="tint" style="--c:var(--${rest<0?'red':'teal'})">${m.length?fmt(Math.abs(rest))+" سعرة "+(rest<0?"فوق الهدف":"متبقية"):"لم يُسجل طعام"}</b></div></article>`
+}
+function overview(){
+ const m=when(D.meal),a=when(D.act),t=D.days[day],supp=when(D.supp),tags=when(D.tag).map(x=>x.split).join(' · '),cheat=when(D.cheat),scans=D.ib.filter(s=>s.date<=day).slice(-12);
+ const time=t.fast!=null?esc(t.start)+' → '+esc(t.end)+" · تقديري":"يلزم تسجيل يومين متتاليين";
+ const minis=`<div class="half"><article class="card mini">${cap('moon',"الصيام الليلي",'purple')}<div class="big tint" style="--c:var(--purple)">${duration(t.fast)}</div><small>${time}</small></article><article class="card mini">${cap('gym',esc(tags||"التمارين"),'blue')}<div class="big tint" style="--c:var(--blue)">${a.length?fmt(sum(a,'duration_min'))+" دقيقة":'—'}</div><small>${a.length?esc(a.map(x=>String(x.name||x.type||"تمرين").replace(/^Apple Fitness · /,'')).join(' · ')):"لم يُسجل تمرين"}</small></article></div>`;
+ const meals=`<article class="card"><div class="line space">${cap('bowl',"الوجبات")}<small>${m.length} مسجلة</small></div>${m.map(x=>row('food','teal',(x.description||"وجبة").replace(/^A screenshot from a nutrition tracking app showing the details for a /,''),x.time+' · '+fmt(x.protein_g,1)+" غ بروتين",fmt(x.calories)+" سعرة")).join('')||"<p>لا توجد وجبات مسجلة لهذا اليوم.</p>"}${cheat.map(x=>row('clock','gold',"وجبة مفتوحة",x.time)).join('')}</article>`;
+ const advice=t.vac?"أنت في إجازة. تبقى سجلاتك ظاهرة ويُستثنى اليوم من مجموع الأسبوع.":t.off?"يوم بلا تتبع للطعام. لا يدخل في حساب متوسط وجباتك.":!m.length?"راجع سجل وجباتك قبل قراءة مجموع اليوم.":sum(m,'protein_g')<t.protein_min_g?"ينقصك "+fmt(t.protein_min_g-sum(m,'protein_g'),1)+" غ من هدف البروتين. تأكد من تسجيل كل الحصص قبل مراجعة مجموع اليوم.":"حققت هدف البروتين. تأكد من أوقات الوجبات قبل مقارنة فترات الصيام.";
+ const coach=`<article class="card coach"><div class="line">${cap('spark',"ملاحظة اليوم")}<small>حسب سجلك</small></div><p>${advice}</p><button id="weekly" class="flat coaching" onclick="coach()">المراجعة الأسبوعية ${icon('right')}</button><p class="small" id="advice" role="status">${esc(coachText)}</p></article>`;
+ const supplements=`<article class="card"><div class="line">${cap('pill',"المكملات",'purple')}<small>${supp.length} تم تناولها</small></div><div class="chips coaching">${day===today?D.supplements.map((name,i)=>{const on=supp.some(s=>s.name===name);return '<button aria-pressed="'+on+'" onclick="toggleSupp('+i+')">'+(on?'✓ ':'')+esc(name)+'</button>'}).join(''):esc(supp.map(s=>s.name).join(' · ')||"لم يُسجل تناول أي مكمل")}</div></article>`;
+ return head(day===today?"يومك":short(day),controls(),(day===today?"ملخص اليوم":"سجل اليوم")+' / '+date(day,{weekday:'long'}))+
+ (t.vac||t.off?'<p class="space tint">'+(t.vac?"إجازة · لا تدخل في مجموع الأسبوع":"توقف تتبع الطعام · لا يدخل في المتوسط")+'</p>':'')+
+ `<div class="grid daily">${nutrition(m,t)}${charts(scans,true)}<div class="stack">${meals}${supplements}</div><div class="stack">${minis}${coach}</div></div>`
+}
+
+function chips(items,sel,fn){return '<div class="chips">'+items.map(s=>`<button class="${s===sel?'active':''}" aria-pressed="${s===sel}" onclick="${fn}(this.textContent)">${s}</button>`).join('')+'</div>'}
+function period(v){range=v;render()}
+const tile=(label,val,sub)=>`<div class="card"><small>${label}</small><div class="number">${val}</div><small>${sub}</small></div>`;
+async function comparePeriod(box){
+ if(!box.open||box.dataset.loaded)return;
+ const out=box.querySelector('.comparison');
+ const period=range==="هذا العام"?'ytd':range==="الكل"?'all':range.split(' ')[0];
+ try{
+  const {current:r,previous:p}=await requestData('/api/review?period='+encodeURIComponent(period));
+  const lines=[["أيام تسجيل الوجبات",'meal_days'],["السعرات لكل يوم مسجّل",'kcal'," سعرة"],["البروتين لكل يوم مسجّل",'protein',"  غ"],["التمارين",'sessions'],["مدة التمرين",'minutes'," دقيقة"],["متوسط النوم",'sleep'," س"],["الخطوات اليومية",'steps'],["توقف تتبع الطعام",'food_off'],["أيام الإجازة",'vacation_days'],["الوجبات المفتوحة",'cheat_markers']];
+  const values=(part,key,unit)=>!part?.first_record||part[key]==null?'—':fmt(part[key],1)+unit;
+  out.innerHTML='<p class="note">'+date(r.start)+' – '+date(r.end)+(r.partial_today?" · اليوم غير مكتمل":'')+'</p>'+
+   (p?"<p class=\"note space\">الفترة السابقة · "+date(p.start)+' – '+date(p.end)+'</p>':'')+
+   "<table><thead><tr><th>المقياس</th><th>المحددة</th>"+(p?"<th>السابقة</th>":'')+'</tr></thead><tbody>'+
+   lines.map(([label,key,unit=''])=>'<tr><th scope="row">'+label+'</th><td>'+values(r,key,unit)+'</td>'+(p?'<td>'+values(p,key,unit)+'</td>':'')+'</tr>').join('')+
+   "</tbody></table><h2>مراجعة البيانات</h2>"+
+   (r.flags.length?r.flags.map(f=>'<p>'+esc(f.label)+' · '+fmt(f.count)+'<br><small>'+esc(f.dates.join(', '))+'</small></p>').join(''):"<p>لا توجد ملاحظات على السجلات المتاحة.</p>");
+  box.dataset.loaded='1';
+ }catch{out.textContent="المقارنة غير متاحة. أغلق القسم وافتحه للمحاولة مجددًا."}
+}
+
+function progress(){
+ const fixed=/^20\d\d$/.test(range);
+ const end=fixed?range+'-12-31':today;
+ const start=fixed?range+'-01-01':range==="هذا العام"?today.slice(0,4)+'-01-01':range==="الكل" ?oldest:shift(today,1-parseInt(range)),last=fixed?end:shift(today,-1);
+ const data=D.ib.filter(x=>x.date>=start&&x.date<=end),base=D.ib.filter(x=>x.date<start).at(-1);
+ const scans=base?[base,...data]:data;
+ const dates=Object.keys(D.days).filter(d=>d>=start&&d<=last&&!vac(d)), meals=D.totals.filter(m=>m.date>=start && m.date<=last && !vac(m.date) && !D.days[m.date]?.off);
+ const cnt=new Set(meals.map(m=>m.date)).size, sessions=D.act.filter(x=>x.date>=start&&x.date<=last&&!vac(x.date));
+ const gaps=dates.filter(d=>!vac(shift(d,-1))&&D.days[d].fast!=null).map(d=>D.days[d].fast).sort((a,b)=>a-b);
+ const median=gaps.length?Math.round((gaps[Math.floor(gaps.length/2)]+gaps[Math.floor((gaps.length-1)/2)])/2):null;
+ return head("التقدم",chips(["7 أيام","30 يومًا","90 يومًا","هذا العام",...[...new Set(D.ib.map(s=>s.date.slice(0,4)))].filter(y=>y<today.slice(0,4)).reverse(),"الكل"],range,'period'),"تكوين الجسم · "+data.length+" قياسات")+
+ `${charts(scans)}
+ <p class="note">${base?"يشمل آخر قياس قبل بداية الفترة. ":''}اختر نقطة لعرض التاريخ والقياس. التغيّر في نسبة الدهون يُعرض بالنقاط المئوية.</p>
+ <h2 style="margin:24px 0 12px">${start>last?"لا توجد أيام مكتملة":"الأيام المكتملة · "+date(start)+' – '+date(last)}</h2><div class="stats">${tile("السعرات لكل يوم مسجّل",cnt?fmt(sum(meals,'calories')/cnt)+" سعرة":'—',cnt+" أيام مسجلة")}${tile("البروتين لكل يوم مسجّل",cnt?fmt(sum(meals,'protein_g')/cnt)+"  غ":'—',"باستثناء أيام توقف التتبع")}${tile("حصص التدريب",sessions.length,fmt(sum(sessions,'duration_min')/60,1)+" ساعة")}${tile("وسيط مدة الصيام",duration(median),gaps.length+" فترات")}</div>
+ <p class="note">لا تدخل الإجازة في المجموع. تُستثنى أيام توقف التتبع والأيام غير المسجلة من متوسط الوجبات.</p>
+ <details class="card" style="margin-top:16px" ontoggle="comparePeriod(this)"><summary>مقارنة الفترات ومراجعة البيانات</summary><div class="comparison" aria-live="polite">جارٍ التحميل…</div></details>
+ <details class="card" style="margin-top:16px"><summary>سجل القياسات · ${scans.length} قياسات مع القياس المرجعي</summary>${scans.slice().reverse().map(s=>row('scale','teal',date(s.date),fmt(s.smm_kg,1)+" كغ عضلات · "+fmt(s.fat_pct,1)+"٪ دهون"+(s.visceral_fat_level!=null?" · مستوى الدهون الحشوية "+fmt(s.visceral_fat_level):''),fmt(s.weight_kg,1)+" كغ")).join('')}</details>`
+}
+function training(){
+ const monday=shift(day,-((new Date(day).getUTCDay()+6)%7)),week=Array.from({length:7},(_,i)=>shift(monday,i)),a=D.act.filter(x=>week.includes(x.date)),counted=a.filter(x=>!vac(x.date)),tags=when(D.tag).map(x=>x.split),watch=D.watch.filter(x=>x.date<=day&&x.sleep_hours!=null).at(-1);
+ const workout=x=>row('gym','blue',x.name?.replace(/^Apple Fitness · /,'')||x.type||"تمرين",x.source+' · '+short(x.date)+(x.start_time?' · '+x.start_time:'')+(vac(x.date)?" · إجازة":''),fmt(x.duration_min,1)+" دقيقة",x.avg_hr?fmt(x.avg_hr)+" نبضة/د":'')+`<p class="small space">${x.active_calories!=null?fmt(x.active_calories)+" سعرة نشطة · ":''}${x.calories!=null?fmt(x.calories)+" سعرة إجمالية":''}</p>`;
+ return head("التمارين",controls(),"أسبوع "+short(monday))+
+ `<article class="card space"><div class="line space">${cap('gym',"النشاط الأسبوعي",'blue')}<small>${counted.length} حصص · ${fmt(sum(counted,'duration_min'))} دقيقة</small></div>
+ <div class="calendar">${week.map((d,i)=>`<button aria-label="${date(d)}" onclick="pick('${d}')" class="${day===d?'sel':''}" ${d>today||d<oldest?'disabled':''}><small>${["إثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت","أحد"][i]}</small><b>${+d.slice(-2)}</b><i class="${when(a,d).length?'on':''}"></i></button>`).join('')}</div><p class="note">تشير النقاط إلى التمارين المسجلة. تظهر تمارين الإجازة في السجل ولا تدخل في المجموع.</p></article>
+ <div class="half mobilecol"><div class="stack"><article class="card"><h2 class="space">${short(day)} · ${esc(tags.join(' / ')||"تمارين اليوم")}</h2>${when(a).map(workout).join('')||"<p>لا يوجد تمرين مسجل من الجهاز.</p>"}</article><article class="card">${cap('moon',"التعافي",'purple')}${watch?`<p class="note">آخر نوم مسجل · ${esc(watch.source)} · ${date(watch.date)}</p><div class="val big">${fmt(watch.sleep_hours,1)} س <small>نوم</small></div><p>نبض الراحة · ${fmt(watch.resting_hr)} نبضة في الدقيقة في ذلك اليوم</p>`:"<p>لا توجد بيانات نوم.</p>"}</article></div>
+ <article class="card"><h2 class="space">سجل الأسبوع</h2>${a.slice().reverse().map(workout).join('')||"<p>لا توجد تمارين مسجلة هذا الأسبوع.</p>"}</article></div>`
+}
+let filter="الكل",query='';
+function records(){return [...D.ib.map(x=>[x.date,'InBody',"تكوين الجسم",fmt(x.smm_kg,1)+" كغ عضلات · "+fmt(x.fat_pct,1)+"٪ دهون · "+fmt(x.fat_mass_kg,1)+" كغ دهون"+(x.visceral_fat_level!=null?" · مستوى الدهون الحشوية "+x.visceral_fat_level:''),fmt(x.weight_kg,1)+" كغ"]),...recordData.lab.map(x=>[x.date,"التحاليل",x.test_name,x.status||"نتيجة تحليل",(x.value??x.value_text??'—')+' '+(x.unit||'')]),...recordData.report.map(x=>[x.date,"التقارير",x.title||"تقرير",x.report_type||"عنوان التقرير",''])].sort((a,b)=>b[0].localeCompare(a[0]));}
+function filterRecords(v){filter=v;render()}
+function search(v){
+ query=v;if(!recordData)return;const rows=records().filter(r=>(filter==="الكل"||filter===r[1])&&r.join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+ $('#results').innerHTML='<p class="space">'+rows.length+" نتائج مطابقة</p>"+rows.map(([d,k,title,sub,value])=>row(k==="التحاليل"?'lab':k==="التقارير"?'book':'scale',k==="التحاليل"?'purple':k==="التقارير"?'blue':'teal',title,date(d)+' · '+sub,value)).join('')
+}
+function historyView(){return head("السجل الصحي",'',"السجل الزمني الخاص")+`<div class="controls space"><input type="search" aria-label="بحث في السجل" placeholder="ابحث بالاسم أو التاريخ أو النتيجة" value="${esc(query)}" oninput="search(this.value)">${chips(["الكل",'InBody',"التحاليل","التقارير"],filter,'filterRecords')}</div><article class="card" id="results">جارٍ تحميل السجل…</article>`}
+function render(){
+ uid=0;$('nav').innerHTML=tabs.map((t,i)=>`<button onclick="go(${i})" ${i===view?'aria-current="page"':''}>${icon(['home','graph','gym','book'][i])}${t}</button>`).join('');
+ $('main').innerHTML=[overview,progress,training,historyView][view]();
+ if(view===3)recordsLoad();
+}
+$('#settings').innerHTML=icon('gear');
+const mode=()=>$('#theme').innerHTML=icon(document.documentElement.classList.contains('light')?'moon':'sun');
+let pending=0,saving=false,checking=false,recordData=null,coachText='',recordsLoading=false;
+async function requestData(path,options={}) {
+ const res=await fetch(path,{cache:'no-store',...options});
+ if(res.status===401){location.replace('/login');throw Error('Sign in again')}
+ if(!res.ok)throw Error('Unavailable');
+ return res.json()
+}
+function notice(text){
+ $('#notice').textContent=text;
+ $('#notice').hidden=!text;
+}
+async function refresh(selected,manual=true) {
+ if(saving)return;
+ const seq=++pending;
+ checking=true;
+ if(manual)notice("جارٍ التحديث…");
+ try {
+  const next=await requestData('/api/overview'+(selected?'?date='+encodeURIComponent(selected):''));
+  if(seq!==pending)return;
+  if(!next.days?.[next.day]||!next.today)throw Error('Missing data');
+  const changed=!D||JSON.stringify({...D,time:null})!==JSON.stringify({...next,time:null});
+  D=next;today=D.today;day=D.day;
+  oldest=[today,D.totals[0]?.date,D.act[0]?.date,D.tag[0]?.date,D.ib[0]?.date,day].filter(Boolean).sort()[0];
+  if(manual)recordData=null;
+  if(changed)coachText='';
+  if(manual||changed)render();
+  $('footer').textContent="آخر تحديث "+date(today)+' · '+D.time+' '+D.timezone;
+  notice('');
+ } catch {
+  if(seq!==pending)return;
+  notice(D?"تعذر التحديث. تظهر آخر بيانات متاحة.":"تعذر تحميل اللوحة. أعد المحاولة أو افتح الواجهة السابقة.");
+  if(D&&$('.date'))$('.date').value=day;
+ } finally { if(seq===pending)checking=false; }
+}
+function reloadDay(){refresh(day===today?null:day)}
+async function recordsLoad(){
+ if(recordData){search(query);return}
+ if(recordsLoading)return;
+ recordsLoading=true;
+ try{
+   recordData=await requestData('/api/overview?section=records');
+   if(view===3)search(query);
+ }catch{if(view===3)$('#results').textContent="السجل غير متاح. حدّث الصفحة للمحاولة مجددًا."}
+ finally{recordsLoading=false}
+}
+async function toggleSupp(idx){
+ if(saving||day!==today||checking)return;
+ const name=D.supplements[idx],taken=!D.supp.some(x=>x.name===name);
+ saving=true;
+ notice("جارٍ الحفظ…");
+ try {
+  await requestData('/api/supplement',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,taken,expected_date:day})});
+  D.supp=D.supp.filter(x=>x.name!==name);
+  if(taken)D.supp.push({name,date:day});
+  render();notice('');
+ } catch {notice("تعذر تأكيد التغيير. حدّث الصفحة للتحقق قبل المحاولة مجددًا.")}
+ finally {saving=false}
+}
+async function coach(){
+ const out=$('#advice'),btn=$('#weekly');
+ btn.disabled=true;
+ out.textContent="جارٍ مراجعة آخر سبعة أيام…";
+ try{
+  const data=await requestData('/api/review',{method:'POST',headers:{'X-Health-Review':'coach'}});
+  coachText=data.summary+'\n\n'+(data.ai?"ملاحظة اختارها الذكاء الاصطناعي · ":"ملاحظة · ")+data.focus;
+  out.textContent=coachText;
+ }catch{out.textContent="المراجعة غير متاحة. حاول مرة أخرى."}
+ finally{btn.disabled=false}
+}
+async function saveProfile(){
+ const message=$('#profileNotice');
+ message.textContent="جارٍ الحفظ…";
+ try{
+  await requestData('/api/preferences',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({type:'profile',goal:$('#goal').value,language:$('#language').value})});
+  message.textContent="تم الحفظ";
+ }catch{message.textContent="تعذر حفظ التفضيلات."}
+}
+function settings(){
+ $('#modal').innerHTML=`<div class="line"><h2>الأدوات والحساب</h2><button class="icon" aria-label="إغلاق" onclick="$('#modal').close()">${icon('x')}</button></div>
+ <p>${D?"آخر تحديث "+date(today)+' · '+esc(D.time)+' '+esc(D.timezone):"بانتظار البيانات"}</p>
+ <div class="controls"><button onclick="$('#modal').close();refresh()">اليوم</button><button onclick="$('#theme').click()">تغيير المظهر</button></div>
+ <div class="links"><a href="/manage">إدارة السجل والإجازات</a><a href="/classic">الواجهة السابقة</a><a href="/api/export/meals.csv">تصدير الوجبات CSV</a><a href="/api/export/training.csv">تصدير التمارين CSV</a><a href="/logout">تسجيل الخروج</a></div>
+ <details><summary>تفضيلات المحادثة</summary>
+ <p>تُستخدم فقط عند تفعيل مشاركة السجل. لا تغيّر أهداف التغذية.</p>
+ <label>الهدف <input id="goal" maxlength="300" disabled></label>
+ <label>اللغة <select id="language" disabled><option value="auto">تلقائي</option><option value="English">English</option><option value="Arabic">العربية</option></select></label>
+ <button id="saveProfile" disabled onclick="saveProfile()">حفظ التفضيلات</button>
+ <p id="profileNotice" role="status"></p></details>
+ <small>آخر طلب للذكاء الاصطناعي · ${esc(D?.status[0]?.provider||'—')} · ${esc(D?.status[0]?.outcome||'—')}</small>`;
+ $('#modal').showModal();
+ const save=$('#saveProfile');
+ requestData('/api/preferences').then(({preferences})=>{
+  if(!save.isConnected)return;
+  $('#goal').value=preferences.goal||'';
+  $('#language').value=preferences.language||'auto';
+  save.disabled=$('#goal').disabled=$('#language').disabled=false;
+ }).catch(()=>{if(save.isConnected)$('#profileNotice').textContent="التفضيلات غير متاحة."});
+
+}
+$('#settings').onclick=settings;
+try{document.documentElement.classList.toggle('light',localStorage.getItem('health-theme')==='light')}catch{}
+$('#theme').onclick=()=>{
+ const light=document.documentElement.classList.toggle('light');
+ try{localStorage.setItem('health-theme',light?'light':'dark')}catch{}
+ mode()
+};
+$('#reload').onclick=reloadDay;
+mode();refresh();
+setInterval(()=>{if(!document.hidden&&!checking&&!saving&&view===0&&day===today&&!$('#modal').open&&!document.activeElement.matches('input,select') && !$('#weekly')?.disabled)refresh(null,false)},90000);
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!saving&&!checking&&view===0&&day===today)refresh(null,false)});
+</script></body></html>
