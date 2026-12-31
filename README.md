@@ -1,4 +1,4 @@
-# Telegram Health Dashboard · 2.0
+# Telegram Health Dashboard · 2.1
 
 English · [العربية — واجهة وبوت ودليل إعداد](README.ar.md)
 
@@ -6,7 +6,7 @@ Log through Telegram. Review your daily data in a private dashboard.
 
 ![Today view — synthetic example data](docs/screenshots/overview-v2.png)
 
-**New in the 2027 UI** · [Compare body measurements](docs/screenshots/progress-v2.png), review your week with `/coach` and preview a workout screenshot with `/legs`. [Upgrade guide](SETUP.md)
+**New in 2.1** · [See weight, fat mass and skeletal muscle on one chart](docs/screenshots/progress-v2.png). Tap **Change** to compare gains and losses, or select a date to read every measurement together. [Upgrade guide](SETUP.md)
 
 - Track meals, macros, supplements and workouts in one place.
 - See daily progress and estimated fasting. Vacation keeps your records visible while excluding those days from weekly adherence and workout totals.

@@ -1,5 +1,9 @@
 # Set up a private instance
 
+## Upgrade from 2.0
+
+Keep your existing bindings, secrets and local settings. Update the source, run `npm ci`, then `npm run deploy`. No database migration or webhook changes are needed for 2.0 users.
+
 ## Upgrade from 0.1
 
 **New installations** skip this section and use `schema.sql` only.
@@ -15,7 +19,9 @@ npm run webhook
 
 The last step uses your ignored `.env` and enables button callbacks. Verify login, the old records at `/classic`, and `/today`. Cancel a test preview and check that no session was added. If you need to roll back, restore the earlier Worker and keep the additive database fields.
 
-## Using 2.0
+## Using 2.1
+
+In Overview or Progress, choose **Show → Weight + fat + muscle**. The lines share one timeline. Each has its own color and line pattern. Tap the chart or use the slider and arrow keys to inspect a scan. Select **Change** to compare gains and losses from each metric’s first available reading. Kilograms use the left axis. Optional body fat uses the right axis in percent, or percentage points in Change view.
 
 Choose **Show** for one measurement or tap metric buttons to compare charts. This browser remembers your choices. Overview shows up to 12 scans. Progress includes the last scan before the selected period when available. Fat lost is baseline fat mass minus measured fat mass, in kg. Negative means gain. Two fat mass readings are required. Body fat percentage changes use percentage points.
 

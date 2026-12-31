@@ -22,6 +22,9 @@ a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}.link
 .comparison table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}.comparison th,.comparison td{text-align:right;padding:8px 3px;border-bottom:1px solid var(--b)}.comparison th:first-child{text-align:left}.comparison th{font-weight:560}.comparison p{overflow-wrap:anywhere}@media(max-width:440px){.comparison table{font-size:12px}.comparison th,.comparison td{padding:8px 1px}}#notice{overflow-wrap:anywhere}
 .trends{min-width:0}.trends select{font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--b);border-radius:10px;padding:7px}.trends .chips{flex-wrap:wrap}.trends .chips button{padding:6px 9px;font-size:13px}.plot,.axis,.val,.big{direction:ltr}.trends .controls{flex-wrap:wrap}
 #modal label{display:block;margin:12px 0}#modal input,#modal select{max-width:100%;font:inherit;padding:6px}
+.trends .chips button{min-height:36px}.trends :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:10px;padding-block:10px}#readings span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}#readings b{color:var(--c);font-size:18px;margin-inline-end:5px}#readings small{white-space:nowrap}.combined .plot{max-width:760px;margin:auto;cursor:crosshair;touch-action:pan-y}.combined .axis,#scanIndex{width:100%;max-width:760px;margin:0 auto}#scanIndex{display:block;accent-color:var(--teal);height:32px}.scaleRow{margin-top:12px;flex-wrap:wrap}#changeMode[aria-pressed=true]{color:var(--teal);border-color:currentColor}.combined .axis{flex-wrap:wrap}.combined small{line-height:1.45}
+#scanIndex{direction:ltr}.combined .plot text{unicode-bidi:isolate}.trends select{max-width:100%}
 </style><body>
 <header><div class="wrap line"><div class="brand" id="brand"></div><nav aria-label="Dashboard"></nav><div class="tools"><button id="theme" class="icon" aria-label="Change theme"></button><button class="icon" id="settings" aria-label="Tools and account"></button></div></div></header>
 <div class="wrap utilities" style="height:auto"><button id="reload" class="flat">Refresh</button><a href="/manage">Manage</a><a href="/classic">Classic</a><span role="status" id="notice"></span></div><main><p>Loading records…</p></main><footer></footer><dialog id="modal"></dialog>
@@ -63,16 +66,16 @@ function pick(d){if(d>=oldest&&d<=today)refresh(d);else render()}
 function controls(){const first=oldest;return `<div class="actions"><button aria-label="Previous day" onclick="pick(shift(day,-1))" ${day<=first?'disabled':''}>${icon('left')}</button><input class="date" type="date" min="${first}" max="${today}" aria-label="Selected date" value="${day}" onchange="pick(this.value)"><button aria-label="Next day" onclick="pick(shift(day,1))" ${day===today?'disabled':''}>${icon('right')}</button></div>`}
 const head=(title,control='',label='Health dashboard')=>`<div class="heading"><div class="calday"><div class="kicker">${label}</div><h1>${title}</h1></div>${control}</div>`;
 const stats=[['weight_kg','Weight','kg','teal'],['fat_pct','Body fat','%','gold'],['smm_kg','Skeletal muscle','kg','blue'],['fat_mass_kg','Fat mass','kg','purple']];
-stats.push(['fat_loss','Fat lost','kg','teal']);
+stats.push(['fat_loss','Fat lost','kg','red']);
 let chosen=[];
 try {
  const keys=JSON.parse(localStorage.getItem('body-charts'));
- if(Array.isArray(keys)) chosen=stats.map((s,i)=>keys.includes(s[0])?i:-1).filter(i=>i>=0);
+ if(Array.isArray(keys)) chosen=[...new Set(keys.map(k=>stats.findIndex(s=>s[0]===k)).filter(i=>i>=0))];
 } catch {}
-function metrics(mini){return chosen.length?chosen:mini?[0]:[0,1,2,3]}
+function metrics(mini){return chosen.length?chosen:[0,3,2]}
 function choose(i,mini,replace){
  const current=metrics(mini);
- chosen=replace?[i]:current.includes(i)?current.filter(n=>n!==i):[...current,i];
+ chosen=i===-1?[0,3,2]:replace?[i]:current.includes(i)?current.filter(n=>n!==i):[...current,i];
  if(!chosen.length)chosen=[i];
  try{localStorage.setItem('body-charts',JSON.stringify(chosen.map(n=>stats[n][0])))}catch{}
  render();
@@ -82,9 +85,90 @@ function charts(scans,mini=false){
  const indices=metrics(mini),first=scans.find(s=>Number.isFinite(s.fat_mass_kg));
  const rows=scans.map(s=>({...s,fat_loss:Number.isFinite(s.fat_mass_kg)?Number((first.fat_mass_kg-s.fat_mass_kg).toFixed(2)):null}));
  return `<section class="trends">
- <div class="controls space"><label>${'Show'} <select id="primary" onchange="choose(+this.value,${mini},true)">${indices.length>1?'<option disabled selected>Comparison</option>':''}${stats.map(([,name],i)=>`<option value="${i}" ${indices.length===1&&indices.includes(i)?'selected':''}>${name}</option>`).join('')}</select></label>
- <div class="chips" role="group" aria-label="Compare measurements">${stats.map(([,name],i)=>`<button id="metric${i}" aria-pressed="${indices.includes(i)}" onclick="choose(${i},${mini},false)">${indices.includes(i)?'✓ ':'+ '}${name}</button>`).join('')}</div></div>
- <div class="${mini||indices.length===1?'stack':'half mobilecol'}">${indices.map(i=>chart(rows,i,mini)).join('')}</div></section>`
+ <div class="controls space"><label>${'Show'} <select id="primary" onchange="choose(+this.value,${mini},true)">${indices.length>1?'<option disabled selected>Comparison</option>':''}<option value="-1">Weight + fat + muscle</option>${stats.map(([,name],i)=>`<option value="${i}" ${indices.length===1&&indices.includes(i)?'selected':''}>${name}</option>`).join('')}</select></label>
+ <div class="chips" role="group" aria-label="Compare measurements">${stats.map(([,name],i)=>`<button type="button" aria-label="${name}" id="metric${i}" aria-pressed="${indices.includes(i)}" onclick="choose(${i},${mini},false)">${indices.includes(i)?'✓ ':'+ '}${name}</button>`).join('')}</div></div>
+ ${indices.length===1?chart(rows,indices[0],mini):overlay(rows,indices,mini)}</section>`
+}
+let changeMode=false, comparisonState=null;
+function switchScale(){
+ changeMode=!changeMode;
+ render();
+ $('#changeMode').focus({preventScroll:true});
+}
+function overlay(rows,indices,mini){
+ if(!rows.length)return '<article class="card"><h2>Body composition</h2><p>No readings in range.</p></article>';
+ const series=indices.map(i=>{
+  const [key,name,unit,color]=stats[i];
+  const measured=rows.filter(r=>Number.isFinite(r[key]));
+  const base=measured[0];
+  const available=measured.length>=(key==='fat_loss'?2:1);
+  const values=rows.map(r=>available&&Number.isFinite(r[key])?r[key]:null);
+  const deltas=values.map(v=>v==null?null:v-base[key]);
+  return {key,name,unit,color,values,deltas,available,base,points:changeMode?deltas:values,
+    dash:['','7 4','2 4','10 3 2 3','12 5'][i]};
+ });
+ const start=Date.parse(rows[0].date),span=Date.parse(rows.at(-1).date)-start;
+ const xs=rows.map(r=>span?48+304*(Date.parse(r.date)-start)/span:200);
+ const right=series.some(s=>s.unit==='%'&&s.available);
+ // Use a common kilogram axis and a separately labelled percent axis.
+ // In Change mode align the zero lines even for mixed units.
+ const axes=['kg','%'].map(unit=>{
+  const values=series.filter(s=>s.unit===unit).flatMap(s=>s.points).filter(Number.isFinite);
+  if(!values.length)return null;
+  const extent=Math.max(1,...values.map(Math.abs));
+  const high=changeMode?extent:Math.max(...values),low=changeMode?-extent:Math.min(...values);
+  const step=Math.max(.1,Math.ceil(((high-low)||2)*10/4)/10);
+  const mid=changeMode?0:(high+low)/2;
+  const y=v=>100-(v-mid)*36/step;
+  const label=unit==='kg'?'kg':changeMode?'p.p.':'%';
+  const ticks=[2,1,0,-1,-2].map(k=>`<text x="${unit==='kg'?40:360}" y="${104-k*36}">${fmt(+(mid+k*step).toFixed(2),2)}</text>`).join('');
+  return {y,svg:`<g fill="var(--mut)" font-size="13" text-anchor="${unit==='kg'?'end':'start'}"><text x="${unit==='kg'?40:360}" y="12">${label}</text>${ticks}</g>`};
+ });
+ const lines=series.map(s=>{
+  if(!s.available)return '';
+  const {y}=axes[s.unit==='kg'?0:1];
+  const path=s.points.map((v,i)=>v==null?'':(s.points[i-1]==null?'M':'L')+xs[i]+' '+y(v)).join(' ');
+  return `<g stroke="var(--${s.color})" class="series"><path d="${path}" fill="none" stroke-width="2.6" stroke-dasharray="${s.dash}" stroke-linecap="round" stroke-linejoin="round"/>${s.points.map((v,i)=>v==null?'':`<circle cx="${xs[i]}" cy="${y(v)}" r="3" fill="var(--card)" stroke-width="1.8"/>`).join('')}</g>`;
+ }).join('');
+ comparisonState={rows,series,xs};
+ const last=rows.length-1;
+ const loss=series.find(s=>s.key==='fat_loss');
+ return `<article class="card combined">
+ <div class="line"><h2>Body composition</h2>${mini?link(1,'Progress'):''}</div>
+ <div class="line scaleRow"><b id="scanDate">${date(rows[last].date)}</b><button id="changeMode" aria-pressed="${changeMode}" onclick="switchScale()">${changeMode?'✓ ':''}Change</button></div>
+ <div id="readings" aria-live="polite">${legend(series,last)}</div>
+ <div class="plot"><svg class="chart" viewBox="0 0 400 190" role="img" aria-label="Body composition by scan date" onclick="pointAt(event)" onpointermove="pointAt(event)">
+ ${[28,64,100,136,172].map(y=>`<path d="M48 ${y}H352" stroke="var(--${changeMode&&y===100?'mut':'rail'})" stroke-dasharray="4 4"/>`).join('')}
+ ${axes.map(a=>a?.svg||'').join('')}
+ <path id="cursor" d="M${xs[last]} 21V179" stroke="var(--mut)" opacity=".7"/>${lines}</svg></div>
+ <div class="line axis"><span>${date(rows[0].date)}</span><span>${rows.length} scans</span><span>${date(rows[last].date)}</span></div>
+ <input id="scanIndex" type="range" aria-label="${'Scan date'}" aria-valuetext="${date(rows[last].date)}" min="0" max="${last}" value="${last}" ${last?'':'disabled'} oninput="inspectScan(+this.value)">
+ <small>${changeMode?'Change from each measurement’s first reading.':'Readings and changes from baseline.'}${right?(changeMode?' Body fat uses the right axis in percentage points.':' Body fat uses the right axis in percent.'):''}</small>
+ ${loss?'<p class="note">'+(loss.available?'Fat lost since '+date(loss.base.date)+' · Negative means fat gain.':'Two fat mass readings needed.')+'</p>':''}
+ </article>`
+}
+function legend(series,i){
+ return series.map(s=>{
+  const value=s.values[i],delta=s.deltas[i];
+  const reading=value==null?'—':fmt(value,2)+' '+s.unit;
+  const change=delta==null?'—':signed(delta)+(s.unit==='%'?' pp':' kg');
+  return `<div style="--c:var(--${s.color})"><span><svg width="28" height="10" aria-hidden="true"><path d="M2 5H26" stroke="var(--c)" stroke-width="3" stroke-linecap="round" stroke-dasharray="${s.dash}"/></svg>${s.name}</span><b dir="ltr">${changeMode?change:reading}</b> <small dir="ltr">${changeMode?reading:change}</small></div>`;
+ }).join('');
+}
+function pointAt(event){
+ const box=event.currentTarget.getBoundingClientRect(),x=400*(event.clientX-box.left)/box.width;
+ const {xs}=comparisonState;
+ const i=xs.reduce((best,v,n)=>Math.abs(v-x)<Math.abs(xs[best]-x)?n:best,0);
+ if(i!==+$('#scanIndex').value)inspectScan(i);
+}
+function inspectScan(i){
+ const {rows,series,xs}=comparisonState;
+ const label=date(rows[i].date);
+ $('#scanIndex').value=i;
+ $('#scanIndex').setAttribute('aria-valuetext',label);
+ $('#scanDate').textContent=label;
+ $('#readings').innerHTML=legend(series,i);
+ $('#cursor').setAttribute('d','M'+xs[i]+' 21V179');
 }
 function chart(scans,index,mini=false){
  const [key,title,u,c]=stats[index],a=scans.filter(s=>Number.isFinite(s[key])),f=a[0],l=a.at(-1),id=++uid;
@@ -159,7 +243,7 @@ function progress(){
  const median=gaps.length?Math.round((gaps[Math.floor(gaps.length/2)]+gaps[Math.floor((gaps.length-1)/2)])/2):null;
  return head('Progress',chips(['7 days','30 days','90 days','Year',...[...new Set(D.ib.map(s=>s.date.slice(0,4)))].filter(y=>y<today.slice(0,4)).reverse(),'All'],range,'period'),'Body composition · '+data.length+' scans')+
  `${charts(scans)}
- <p class="note">${base?'Includes the last scan before this period. ':''}Select any dot for the date and reading. Body fat changes use percentage points.</p>
+ <p class="note">${base?'Includes the last scan before this period. ':''}Select a scan to see its readings. Body fat changes use percentage points.</p>
  <h2 style="margin:24px 0 12px">${start>last?'No completed days yet':'Completed days · '+date(start)+' – '+date(last)}</h2><div class="stats">${tile('Energy / logged day',cnt?fmt(sum(meals,'calories')/cnt)+' kcal':'—',cnt+' logged days')}${tile('Protein / logged day',cnt?fmt(sum(meals,'protein_g')/cnt)+' g':'—','Food Off excluded')}${tile('Training sessions',sessions.length,fmt(sum(sessions,'duration_min')/60,1)+' hours')}${tile('Median fast',duration(median),gaps.length+' intervals')}</div>
  <p class="note">Vacation is excluded from totals. Meal averages omit Food Off and missing days.</p>
  <details class="card" style="margin-top:16px" ontoggle="comparePeriod(this)"><summary>Period comparison &amp; data checks</summary><div class="comparison" aria-live="polite">Loading…</div></details>

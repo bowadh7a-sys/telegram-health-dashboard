@@ -1,4 +1,8 @@
-# Validation · 2.0
+# Validation · 2.1
+
+English and Arabic chart tests use invented readings to check the shared timeline, all five series, color distinction, metric selection, date selection by keyboard and pointer, change values, language, persistence and mobile widths. A single metric still opens its own chart. The release changes no schema, Worker handlers or Telegram configuration.
+
+## Validation · 2.0
 
 - Synthetic Chrome tests in both languages cover all four views at 320, 390 and 1280 px, chart switching, comparison, persistence, negative fat loss, missing measurements and period summaries.
 - Local database tests cover the additive migration, meal retries, duplicate delivery, screenshot review, owner checks, cancellation, expiry, historical evidence and weekly fallback.
